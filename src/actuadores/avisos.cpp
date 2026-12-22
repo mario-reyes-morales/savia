@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include "avisos.h"
+#include "melodias.h"
 #include "config.h"
 
 typedef struct {
@@ -11,17 +12,19 @@ typedef struct {
 } patron_t;
 
 // Cada alerta tiene su propio ritmo, para distinguirlas también por la vibración o si se
-// confunden los colores. Como mucho 2 destellos por segundo: las WCAG piden no pasar de 3
+// confunden los colores. Como mucho 2 destellos por segundo: las WCAG piden no pasar de 3.
+// Colores elegidos para que no se confundan con daltonismo (docs/arquitectura.md)
 static const patron_t PATRONES[NUM_ALERTAS] = {
-    /* NODO_PERDIDO */ { 160,   0, 160,  200, 2800, false },
-    /* TIMBRE       */ { 255, 255, 255, 1000, 1000, true },
-    /* AGUA         */ {   0,   0, 255,  500,  500, true },
-    /* GAS          */ { 255, 120,   0, 1200,  300, true },
-    /* FUEGO        */ { 255,   0,   0,  250,  250, true },
+    /* NODO_PERDIDO: ámbar   */ { 255, 160,  80,  200, 2800, false },
+    /* TIMBRE: blanco        */ { 255, 255, 255, 1000, 1000, true },
+    /* AGUA: azul            */ {   0,   0, 255,  500,  500, true },
+    /* GAS: magenta          */ { 255,  40, 255, 1200,  300, true },
+    /* FUEGO: rojo naranja   */ { 255,  40,   0,  250,  250, true },
 };
 
 static Adafruit_NeoPixel anillo(ANILLO_NUM_LEDS, PIN_ANILLO, NEO_GRB + NEO_KHZ800);
 static uint32_t color_actual = 0;
+static uint16_t tono_actual = 0;
 
 // Solo se escribe al cambiar de color, para no ocupar tiempo en cada vuelta
 static void pintar(uint32_t color)
@@ -30,6 +33,13 @@ static void pintar(uint32_t color)
     color_actual = color;
     anillo.fill(color);
     anillo.show();
+}
+
+static void sonar(uint16_t hz)
+{
+    if (hz == tono_actual) return;
+    tono_actual = hz;
+    ledcWriteTone(CANAL_ZUMBADOR, hz);
 }
 
 // Rojo, verde y azul al encender: así se ve si el anillo está bien conectado
@@ -47,6 +57,9 @@ void avisos_init(void)
     pinMode(PIN_LED, OUTPUT);
     pinMode(PIN_VIBRACION, OUTPUT);
     digitalWrite(PIN_VIBRACION, LOW);
+    ledcSetup(CANAL_ZUMBADOR, 1000, 10);
+    ledcAttachPin(PIN_ZUMBADOR, CANAL_ZUMBADOR);
+    ledcWrite(CANAL_ZUMBADOR, 0);
     anillo.begin();
     anillo.setBrightness(ANILLO_BRILLO);
     anillo.show();
@@ -71,4 +84,5 @@ void avisos_mostrar(const aviso_t *aviso, uint32_t ahora)
     pintar(luz ? Adafruit_NeoPixel::Color(p->r, p->g, p->b) : 0);
     digitalWrite(PIN_LED, luz ? LED_NIVEL_ON : !LED_NIVEL_ON);
     digitalWrite(PIN_VIBRACION, luz && parpadeo && p->vibrar);
+    sonar(parpadeo ? melodias_tono(aviso->alerta, ahora - t_inicio) : 0);
 }

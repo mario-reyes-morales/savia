@@ -10,12 +10,13 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 | Módulo de llama con salida digital DO | 1 | 3 €* | Laboratorio o compra |
 | Sensor de agua analógico | 1 | 4 €* | Laboratorio o compra |
 | Módulo de vibración con transistor incluido | 1 | 2-4 € | Compra |
+| Módulo de zumbador **pasivo** con transistor, activado a nivel alto | 1 | 1-3 € | Laboratorio o compra |
 | Cables Dupont hembra-hembra, 40 | 1 | 3-4 € | Compra |
 | Cargadores USB de 5 V y 1 A o más | 3 | 0 € | Sirven los de móvil |
 
-Total aproximado comprándolo todo: 12-17 €.
+Total aproximado comprándolo todo: 13-20 €.
 
-Ya disponible: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo).
+Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), y una pantalla pequeña (falta el modelo).
 
 ## Después
 
@@ -23,10 +24,12 @@ Ya disponible: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo).
 |---|---|---|
 | Módulo de gas | 3-6 € | MQ-4 si en casa hay gas natural; MQ-2 si hay butano o propano |
 | Resistencias de 22 kΩ y 39 kΩ | < 1 € | Para el divisor del sensor de gas. Laboratorio |
+| Módulo de voz DFPlayer Mini, altavoz y microSD | 6-12 € | Ampliación: diría «fuego en la cocina» en vez de solo pitar |
 | Caja difusora impresa en 3D | por ver | Cuando estén decididos el anillo y el montaje |
 
 ## Al elegir
 
 - El módulo de llama debe tener pin **DO** y funcionar a **3,3 V**.
+- El zumbador debe ser **pasivo**, para poder tocar melodías. Evita los de «low level trigger». Un zumbador pequeño puede quedarse corto en otra habitación: hay que probar el volumen en casa.
 - El sensor de agua tipo peine se corroe si está siempre alimentado. Para el prototipo sirve.
 - El módulo de gas necesita 5 V, de 10 a 15 minutos de calentamiento en cada encendido y al menos 48 horas de rodaje la primera vez.

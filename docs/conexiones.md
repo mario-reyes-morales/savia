@@ -30,13 +30,27 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 | Botón «enterado» | P25 y GND | no lleva |
 | Módulo de vibración, IN | P26 | según el módulo |
 | Anillo LED, DI | P27 | 5V y GND |
+| Zumbador pasivo, entrada | P32 | según el módulo |
 
 - La placa de expansión tiene un puente amarillo que parece elegir 3,3 V o 5 V para las filas V. **Compruébalo con el polímetro** antes de conectar nada a V. Los pines de señal no admiten 5 V.
 - Un motor suelto no se conecta a un pin: necesita transistor y diodo. Con un módulo que ya los traiga no hace falta nada más.
+- El zumbador debe ser **pasivo** (el activo solo da un tono) y llevar transistor. Tiene que activarse con nivel **alto**: los que ponen «low level trigger» se quedarían encendidos en reposo. Con piezas sueltas: P32 → 1 kΩ → base de un transistor NPN, zumbador entre 5V y el colector, emisor a GND, y un diodo 1N4148 en paralelo con el zumbador, con la raya hacia 5V.
 - El anillo a 5 V espera una señal algo mayor que los 3,3 V de la ESP32. Suele funcionar con un cable corto. Si parpadea raro, hace falta un adaptador de nivel 74AHCT125.
 - El anillo es un CJMCU-2812 con 6 cables, seguramente tres de entrada y tres de salida para encadenar otro. Solo se usa la entrada. **Guíate por las letras de la placa, no por el color**: DI o IN es la entrada, DO u OUT la salida. Los cables de salida se dejan sin conectar y aislados.
 - El código supone 12 LED. Cámbialo en `ANILLO_NUM_LEDS`, en `src/config.h`. Al encender, el anillo hace una prueba en rojo, verde y azul.
 - Puede que la ESP32 no tenga LED de usuario. Hasta montar el anillo, el aviso se ve en el monitor serie.
+
+### Pines reservados en el avisador
+
+No los uses para otra cosa. El módulo de la pantalla es `src/actuadores/pantalla.cpp` y está vacío hasta saber el modelo.
+
+| Para | Pines |
+|---|---|
+| Pantalla I2C (4 patillas) | P21 SDA, P22 SCL |
+| Pantalla SPI (7 u 8 patillas) | P18 SCK, P23 MOSI, P5 CS, P19 DC, P4 RST |
+| Mensajes de voz, como ampliación | P16 RX, P17 TX |
+
+La pantalla se alimenta a 3V3, salvo que su modelo indique otra cosa.
 
 ## Memoria de las D1 Mini
 

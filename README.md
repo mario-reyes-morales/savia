@@ -1,6 +1,10 @@
-# Alertas domésticas accesibles
+# SAVIA
 
-TFG de Ingeniería de Computadores. Varios nodos repartidos por la casa detectan el timbre, fuego, agua o gas, y un avisador lo convierte en luz y vibración para personas con discapacidad auditiva.
+**Sistema de Alertas para discapacidad VIsual y Auditiva**
+
+TFG de Ingeniería de Computadores. Varios nodos repartidos por la casa detectan el timbre, fuego, agua o gas, y un avisador lo convierte en luz, sonido y vibración para personas con discapacidad auditiva o visual.
+
+Cada alerta se distingue por cuatro vías: color, ritmo de la luz y la vibración, melodía y, cuando esté montada, texto en una pantalla. Ninguna depende solo del color.
 
 | Nodo | Placa | Qué hace |
 |---|---|---|
@@ -16,6 +20,7 @@ Los nodos hablan entre sí por ESP-NOW, sin router ni servidor.
 
 - El código de los tres nodos está completo y compila para sus placas. **Todavía no se ha probado en placas reales.**
 - La lógica (reintentos, repetidos, prioridades, nodos caídos) tiene pruebas automáticas que se ejecutan en el ordenador.
+- La pantalla está prevista, pero sin programar: falta saber el modelo.
 - Falta calibrar los sensores y medir la latencia y la fiabilidad.
 
 ## Primera prueba, sin sensores
@@ -59,7 +64,7 @@ Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida
 1. En Telegram, crea un bot con [@BotFather](https://t.me/BotFather) y copia su token. Escríbele un mensaje cualquiera al bot.
 2. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` en el navegador y copia el número `id` que aparece dentro de `chat`.
 3. Enciende el avisador con el botón «enterado» pulsado durante 3 segundos, o escribe `w`.
-4. Conecta el móvil a la red `Avisador-TFG`, con clave `avisador`, y abre `http://192.168.4.1`.
+4. Conecta el móvil a la red `SAVIA`, con clave `avisador`, y abre `http://192.168.4.1`.
 5. Rellena los datos y guarda. Se quedan en la placa, nunca en el código.
 
 ## Pruebas automáticas

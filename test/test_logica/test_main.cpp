@@ -6,6 +6,7 @@
 #include "config.h"
 #include "enlace.h"
 #include "filtro.h"
+#include "melodias.h"
 
 // Una casa simulada: un nodo y el avisador unidos por una radio con retardo y pérdidas
 
@@ -320,6 +321,32 @@ static void test_desbordamiento_de_millis()
     COMPROBAR_REPOSO();
 }
 
+static void test_cada_alerta_suena_distinta()
+{
+    for (int a = 0; a < NUM_ALERTAS; a++) {
+        TEST_ASSERT_NOT_EQUAL(0, melodias_tono((alerta_t)a, 0));    // empieza sonando
+        for (int b = a + 1; b < NUM_ALERTAS; b++) {
+            int distintos = 0;
+            for (uint32_t ms = 0; ms < 2000; ms++)
+                distintos += melodias_tono((alerta_t)a, ms) != melodias_tono((alerta_t)b, ms);
+            TEST_ASSERT_GREATER_THAN(500, distintos);
+        }
+    }
+}
+
+static void test_melodia_se_repite()
+{
+    // El timbre dura 2 s: "ding", "dong", pausa y otra vez "ding"
+    TEST_ASSERT_EQUAL(1319, melodias_tono(ALERTA_TIMBRE, 399));
+    TEST_ASSERT_EQUAL(1047, melodias_tono(ALERTA_TIMBRE, 400));
+    TEST_ASSERT_EQUAL(0, melodias_tono(ALERTA_TIMBRE, 1000));
+    TEST_ASSERT_EQUAL(1319, melodias_tono(ALERTA_TIMBRE, 2000));
+    // El fuego: tres pitidos de 500 ms con 500 de silencio, y 1500 de pausa
+    TEST_ASSERT_EQUAL(0, melodias_tono(ALERTA_FUEGO, 500));
+    TEST_ASSERT_EQUAL(0, melodias_tono(ALERTA_FUEGO, 3999));
+    TEST_ASSERT_EQUAL(520, melodias_tono(ALERTA_FUEGO, 4000));
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -341,5 +368,7 @@ int main()
     RUN_TEST(test_nodo_perdido_y_recuperado);
     RUN_TEST(test_nodo_reiniciado_no_se_toma_por_repetido);
     RUN_TEST(test_desbordamiento_de_millis);
+    RUN_TEST(test_cada_alerta_suena_distinta);
+    RUN_TEST(test_melodia_se_repite);
     return UNITY_END();
 }

@@ -38,8 +38,17 @@
 #define PIN_ENTERADO            25      // pulsador a GND
 #define PIN_VIBRACION           26      // entrada IN del módulo de vibración
 #define PIN_ANILLO              27      // entrada DI del anillo CJMCU-2812
+#define PIN_ZUMBADOR            32      // entrada del módulo de zumbador pasivo
+#define CANAL_ZUMBADOR          0       // canal PWM de la ESP32
 #define ANILLO_NUM_LEDS         12
 #define ANILLO_BRILLO           60      // de 0 a 255; limita el consumo por USB
+
+// Pantalla: poner a 1 cuando se sepa el modelo y esté programada en pantalla.cpp
+#define HAY_PANTALLA            0
+// Pines reservados, no usar para otra cosa:
+//   pantalla I2C: 21 (SDA) y 22 (SCL)
+//   pantalla SPI: 18 (SCK), 23 (MOSI), 5 (CS), 19 (DC) y 4 (RST)
+//   mensajes de voz, como ampliación: 16 (RX) y 17 (TX)
 
 // ---------- LED de la placa ----------
 #if defined(ESP8266)
@@ -66,7 +75,7 @@
 
 // ---------- Wi-Fi y Telegram ----------
 // Los datos de la red y del bot no van aquí: se guardan en la placa desde el portal
-#define AP_SSID                 "Avisador-TFG"
+#define AP_SSID                 "SAVIA"       
 #define AP_CLAVE                "avisador"          // solo para el portal de configuración
 #define PORTAL_PULSACION_MS     3000
 #define WIFI_INTENTO_MS         15000

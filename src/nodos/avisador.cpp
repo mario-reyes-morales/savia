@@ -2,6 +2,7 @@
 #include "alertas.h"
 #include "avisos.h"
 #include "ajustes.h"
+#include "pantalla.h"
 #include "portal.h"
 #include "pulsador.h"
 #include "radio.h"
@@ -58,9 +59,10 @@ static bool piden_portal(void)
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("\nAVISADOR. r: confirmar alerta, w: abrir el portal Wi-Fi");
+    Serial.println("\nSAVIA, avisador. r: confirmar alerta, w: abrir el portal Wi-Fi");
     alertas_init();
     avisos_init();
+    pantalla_init();
     pulsador_init(PIN_ENTERADO);
     if (!radio_init(CANAL_INICIAL)) {
         Serial.println("ERROR: no arranca ESP-NOW. Reinicio en 3 s");
@@ -87,6 +89,7 @@ void loop()
 
     aviso_t aviso = alertas_aviso();
     avisos_mostrar(&aviso, ahora);
+    pantalla_mostrar(&aviso);
     escribir_aviso(&aviso);
 
     telegram_avisar(alertas_nuevas());
