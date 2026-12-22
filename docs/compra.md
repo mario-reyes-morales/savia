@@ -16,7 +16,7 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 
 Total aproximado comprándolo todo: 13-20 €.
 
-Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), y una pantalla pequeña (falta el modelo).
+Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), una pantalla pequeña (falta el modelo) y un relé de 5 V, que [no hace falta](montaje.md#relé).
 
 ## Después
 

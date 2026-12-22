@@ -272,7 +272,22 @@ static void test_prioridad()
     enlace_estado(ALERTA_FUEGO, false, t);
     avanzar(500);
     alertas_confirmar(t);
-    COMPROBAR_AVISO(AVISO_FIJO, ALERTA_AGUA);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_AGUA);
+}
+
+static void test_confirmar_no_oculta_otra_alerta()
+{
+    empezar(NODO_COCINA);
+    enlace_estado(ALERTA_FUEGO, true, t);
+    enlace_estado(ALERTA_AGUA, true, t);
+    avanzar(500);
+    enlace_estado(ALERTA_AGUA, false, t);
+    avanzar(500);
+    // El agua ya ha cesado y nadie la ha visto: tiene que mostrarse después del fuego
+    alertas_confirmar(t);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_AGUA);
+    alertas_confirmar(t);
+    COMPROBAR_AVISO(AVISO_FIJO, ALERTA_FUEGO);
 }
 
 static void test_avisador_reiniciado_recupera_el_fuego()
@@ -364,6 +379,7 @@ int main()
     RUN_TEST(test_fuego_confirmado_sigue_visible_y_repite);
     RUN_TEST(test_fuego_breve_sin_conexion_tambien_avisa);
     RUN_TEST(test_prioridad);
+    RUN_TEST(test_confirmar_no_oculta_otra_alerta);
     RUN_TEST(test_avisador_reiniciado_recupera_el_fuego);
     RUN_TEST(test_nodo_perdido_y_recuperado);
     RUN_TEST(test_nodo_reiniciado_no_se_toma_por_repetido);

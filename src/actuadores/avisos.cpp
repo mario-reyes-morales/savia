@@ -8,7 +8,7 @@ typedef struct {
     uint8_t  r, g, b;
     uint16_t encendido_ms;
     uint16_t apagado_ms;
-    bool     vibrar;
+    bool     vibrar_con_luz;     // si no, vibra con el sonido
 } patron_t;
 
 // Cada alerta tiene su propio ritmo, para distinguirlas también por la vibración o si se
@@ -83,6 +83,8 @@ void avisos_mostrar(const aviso_t *aviso, uint32_t ahora)
 
     pintar(luz ? Adafruit_NeoPixel::Color(p->r, p->g, p->b) : 0);
     digitalWrite(PIN_LED, luz ? LED_NIVEL_ON : !LED_NIVEL_ON);
-    digitalWrite(PIN_VIBRACION, luz && parpadeo && p->vibrar);
-    sonar(parpadeo ? melodias_tono(aviso->alerta, ahora - t_inicio) : 0);
+
+    uint16_t tono = parpadeo ? melodias_tono(aviso->alerta, ahora - t_inicio) : 0;
+    sonar(tono);
+    digitalWrite(PIN_VIBRACION, parpadeo && (p->vibrar_con_luz ? luz : tono > 0));
 }

@@ -105,13 +105,13 @@ void alertas_update(uint32_t ahora)
     }
 }
 
+// Solo se confirma la que se está mostrando: si hay más, aparece la siguiente
 void alertas_confirmar(uint32_t ahora)
 {
-    for (int a = 0; a < NUM_ALERTAS; a++) {
-        if (!alertas[a].pendiente) continue;
-        alertas[a].pendiente = false;
-        alertas[a].desde = ahora;
-    }
+    aviso_t aviso = alertas_aviso();
+    if (aviso.modo != AVISO_PARPADEO) return;
+    alertas[aviso.alerta].pendiente = false;
+    alertas[aviso.alerta].desde = ahora;
 }
 
 aviso_t alertas_aviso(void)

@@ -1,0 +1,97 @@
+# Montaje y puesta en marcha
+
+Ve paso a paso y no pases al siguiente hasta que el anterior funcione: así, si algo falla, será lo último que has conectado. Los pines están en [conexiones](conexiones.md) y lo que falta por conseguir, en [compra](compra.md).
+
+**Siempre:** desconecta el USB antes de tocar cables. Nada de este montaje se conecta a la red eléctrica.
+
+## 1. Preparar el ordenador
+
+1. Instala VS Code con la extensión PlatformIO y abre la carpeta del proyecto.
+2. Conecta una placa y escribe `pio device list`. La D1 Mini aparece como CH340 y la ESP32 como CP2102. Apunta el puerto de cada una.
+3. Si no aparece, prueba otro cable: muchos cables USB solo cargan. Si sigue igual, falta el controlador CH340 o CP210x.
+4. Pega una etiqueta en cada placa: PASILLO, COCINA, AVISADOR.
+
+## 2. Probar la radio, sin montar nada
+
+1. Carga el avisador en la ESP32 y el pasillo en una D1 Mini:
+
+   ```
+   pio run -e avisador -t upload --upload-port COM3
+   pio run -e pasillo -t upload --upload-port COM4
+   ```
+
+2. Abre un monitor por placa: `pio device monitor -e avisador -p COM3`, y lo mismo con el pasillo.
+3. Escribe `t` en el del pasillo.
+
+| Dónde | Qué debe salir |
+|---|---|
+| Pasillo, al arrancar | `RES,tipo,secuencia,...` y su LED encendido a los pocos segundos |
+| Pasillo, tras la `t` | `RES,evento,...,1,...` (el 1 es «entregado») |
+| Avisador | `TIMBRE` y, a los 15 s, `Sin alertas` |
+
+Si no llega: acerca las placas a un metro, reinicia las dos con su botón y comprueba que cada una lleva su programa.
+
+## 3. Montar el avisador
+
+Añade una pieza cada vez. Para provocar una alerta, escribe `t` en el pasillo.
+
+1. **Botón «enterado»** entre P25 y GND. Al pulsarlo se quita el timbre.
+2. **Anillo LED.** Al encender hace rojo, verde y azul, y el timbre se ve blanco.
+   - No se enciende: revisa que el cable de datos esté en DI y no en DO.
+   - Colores cambiados: cambia `NEO_GRB` por `NEO_RGB` en `src/actuadores/avisos.cpp`.
+   - Se enciende solo una parte: ajusta `ANILLO_NUM_LEDS`.
+3. **Vibración** en P26. Vibra al ritmo de la luz.
+4. **Zumbador** en P32. El timbre hace ding-dong. Si da siempre el mismo tono, es un zumbador activo y no sirve. Si no calla nunca, es de los que se activan a nivel bajo.
+5. **Pantalla.** Mira [cómo activarla](#pantalla).
+
+## 4. Montar el pasillo
+
+Pulsador entre D2 y G. Al pulsarlo debe pasar lo mismo que con la `t`.
+
+## 5. Montar la cocina
+
+1. Carga el programa: `pio run -e cocina -t upload --upload-port COM5`.
+2. Sin sensores, prueba con `f`, `a` y `g` en su monitor. Cada tecla pone la alerta, y otra vez la misma tecla la quita. Después hay que confirmarla en el avisador.
+3. Conecta un sensor, pon su línea a `1` en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA` o `HAY_GAS`) y vuelve a cargar.
+4. Escribe `l` para ver las lecturas.
+
+**Agua.** Apunta la lectura en seco y mojado. Pon `AGUA_ENCIENDE` a dos tercios del camino entre las dos y `AGUA_APAGA` a un tercio.
+
+**Llama.** Gira el tornillo del módulo hasta que su LED se encienda solo con la llama. Usa un mechero a unos 50 cm, sobre una superficie que no arda y con agua a mano. Prueba también con sol y con la luz de la cocina, que pueden engañarlo. Si avisa al revés, cambia `LLAMA_NIVEL_ON`.
+
+**Gas.** Antes de unirlo a D6, mide el divisor con el polímetro: nunca más de 3,3 V. Necesita 48 horas de rodaje la primera vez y 15 minutos en cada encendido. **No lo pruebes abriendo el gas de la cocina.** Este prototipo no sustituye a un detector homologado.
+
+## 6. Avisos al móvil
+
+Es opcional. Los pasos están en el [README](../README.md#avisos-al-móvil).
+
+## 7. Dejarlo montado
+
+1. Alimenta cada placa con su cargador USB.
+2. Pon cada nodo en su sitio y lanza la prueba de enlace con `p` desde el pasillo, conectado a un portátil.
+3. Desenchufa un nodo. A los 35 s el avisador debe indicar «nodo perdido».
+4. Mete el avisador en la lámpara cuando todo funcione fuera. Deja acceso al USB y al botón.
+
+## Pantalla
+
+El programa está preparado para una OLED de 128x64 por I2C, la más habitual entre las pequeñas. Está desactivado hasta confirmar el modelo. La imagen es una simulación:
+
+![Pantallas de cada alerta](pantalla.png)
+
+| Si la tuya tiene | Es | Qué hacer |
+|---|---|---|
+| 4 patillas (GND, VCC, SCL, SDA) y unos 0,96" | OLED SSD1306 | Pon `HAY_PANTALLA` a `1` en `src/config.h` |
+| 4 patillas y unos 1,3" | OLED SH1106, normalmente | Lo mismo, y cambia el modelo en `src/actuadores/pantalla.cpp` |
+| 7 u 8 patillas (SCK, SDA/MOSI, CS, DC, RES...) | SPI, a menudo de color | Falta programarla: hace falta saber el modelo |
+| 16 patillas, o 4 con una placa detrás y letras sobre fondo azul o verde | LCD de texto | Falta programarla |
+
+Mira el orden de las patillas en la propia placa: GND y VCC cambian de sitio según el fabricante. Conéctala a 3V3, con SDA en P21 y SCL en P22. Si la imagen sale desplazada o con ruido en un borde, prueba con el otro modelo de OLED.
+
+## Relé
+
+El diseño no lo necesita. Tiene sentido como ampliación: encender un aparato **de baja tensión** (5 o 12 V) con su propia fuente, por ejemplo un vibrador para debajo de la almohada que avise de noche a quien no oye. **Nunca con aparatos enchufados a la red de 230 V.**
+
+- El pin reservado es P33. El código no está hecho.
+- La bobina necesita 5 V y no se puede alimentar desde un pin. Tiene que ser un módulo con transistor, no el relé suelto.
+- Muchos módulos de 5 V no responden bien a los 3,3 V de la ESP32: algunos se quedan siempre activados. Hay que probar el tuyo. Si falla, se intercala un transistor.
+- Hace ruido y se desgasta, así que se activaría de forma continua durante la alerta, no al ritmo de la luz.

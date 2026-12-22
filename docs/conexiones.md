@@ -42,12 +42,13 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 
 ### Pines reservados en el avisador
 
-No los uses para otra cosa. El módulo de la pantalla es `src/actuadores/pantalla.cpp` y está vacío hasta saber el modelo.
+No los uses para otra cosa. La pantalla está programada solo para el caso I2C, y desactivada: ver [montaje](montaje.md#pantalla).
 
 | Para | Pines |
 |---|---|
 | Pantalla I2C (4 patillas) | P21 SDA, P22 SCL |
 | Pantalla SPI (7 u 8 patillas) | P18 SCK, P23 MOSI, P5 CS, P19 DC, P4 RST |
+| [Relé](montaje.md#relé), como ampliación | P33 |
 | Mensajes de voz, como ampliación | P16 RX, P17 TX |
 
 La pantalla se alimenta a 3V3, salvo que su modelo indique otra cosa.

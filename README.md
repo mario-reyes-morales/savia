@@ -20,8 +20,10 @@ Los nodos hablan entre sí por ESP-NOW, sin router ni servidor.
 
 - El código de los tres nodos está completo y compila para sus placas. **Todavía no se ha probado en placas reales.**
 - La lógica (reintentos, repetidos, prioridades, nodos caídos) tiene pruebas automáticas que se ejecutan en el ordenador.
-- La pantalla está prevista, pero sin programar: falta saber el modelo.
+- La pantalla está programada para una OLED de 128x64 por I2C y desactivada: falta confirmar el modelo.
 - Falta calibrar los sensores y medir la latencia y la fiabilidad.
+
+La guía completa, paso a paso, está en [montaje](docs/montaje.md).
 
 ## Primera prueba, sin sensores
 
@@ -82,4 +84,4 @@ En Windows hace falta tener `gcc` instalado.
 - `src/radio/`, `sensores/`, `control/`, `actuadores/`, `red/`: módulos
 - `test/`: pruebas de la lógica
 - `herramientas/`: resumen de las pruebas de enlace
-- `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)
+- `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [montaje](docs/montaje.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)

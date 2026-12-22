@@ -41,7 +41,7 @@ Cada módulo es un par `.h` y `.cpp` con funciones que empiezan por su nombre: `
 | `control/` | `alertas` | Prioridades, confirmación y nodos perdidos |
 | `actuadores/` | `avisos` | Anillo LED, vibración y zumbador |
 | | `melodias` | Sonido de cada alerta |
-| | `pantalla` | Texto e icono. Vacío hasta saber el modelo |
+| | `pantalla` | Texto e icono, para una OLED de 128x64. Desactivado hasta confirmar el modelo |
 | `red/` | `ajustes`, `portal`, `wifi_manager`, `telegram` | Configuración, Wi-Fi y avisos al móvil |
 
 `protocolo`, `enlace`, `filtro`, `alertas` y `melodias` no dependen de la placa: por eso se pueden probar en el ordenador.
@@ -64,17 +64,18 @@ Prioridad, de mayor a menor: fuego, gas, agua, timbre, nodo perdido. Si coincide
 | Gas | Magenta | 1200 / 300 ms | Sí | Cuatro pitidos cortos y pausa |
 | Agua | Azul | 500 / 500 ms | Sí | Dos gotas |
 | Timbre | Blanco | 1000 / 1000 ms | Sí | Ding-dong |
-| Nodo perdido | Ámbar | 200 / 2800 ms | No | Dos notas graves cada 20 s |
+| Nodo perdido | Ámbar | 200 / 2800 ms | Con el sonido | Dos notas graves cada 20 s |
 
-La vibración sigue el ritmo de la luz. El sonido lleva el suyo y solo se oye hasta confirmar la alerta.
+La vibración sigue el ritmo de la luz, salvo en «nodo perdido», que solo vibra con sus dos notas para no molestar. El sonido lleva el suyo y solo se oye hasta confirmar la alerta.
 
 **Sonidos.** Se parecen a lo que avisan (ding-dong, gotas) o a alarmas conocidas: el fuego usa el ritmo de tres pitidos de las señales de evacuación (ISO 8201) y el gas uno parecido al de los detectores de monóxido. El fuego mezcla 520 Hz, que oye mejor quien ha perdido audición, y 2600 Hz, que es más fuerte en un zumbador pequeño. Son provisionales hasta oírlos en el zumbador real.
 
 **Colores.** Se eligieron simulando los tres tipos de daltonismo (protanopia, deuteranopia y tritanopia, modelo de Machado de 2009) y midiendo la distancia entre cada par de colores en el diagrama u'v'. Con el gas en naranja, como estaba antes, fuego y gas quedaban casi iguales (distancia de 0,00). En magenta, la menor distancia entre dos alertas cualesquiera es de 0,04. Es un cálculo: falta comprobarlo con el anillo y el difusor reales, y mejor aún con personas con daltonismo. Aun así, el color nunca es la única señal.
 
+- **Confirmar:** el botón confirma solo la alerta que se está mostrando. Si hay otra pendiente, aparece a continuación.
 - **Timbre:** avisa 15 s o hasta confirmarlo.
 - **Fuego, gas y agua:** parpadean hasta confirmarlas, aunque la causa desaparezca, para que no pasen inadvertidas. Si se confirman y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
-- **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves cada 20 s, sin vibración. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
+- **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves con vibración cada 20 s. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
 
 Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos por segundo de las WCAG.
 
@@ -85,7 +86,7 @@ Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos p
 | 1. Timbre simulado entre dos placas | Hecho | No |
 | 2. Pulsador, anillo LED, vibración y botón de confirmar | Hecho | No |
 | 2b. Zumbador con un sonido por alerta | Hecho | No |
-| 2c. Pantalla | Falta el modelo | No |
+| 2c. Pantalla | Hecho para OLED I2C, falta confirmar el modelo | No |
 | 3. Sensores de llama, agua y gas | Hecho, falta calibrar | No |
 | 4. Wi-Fi, portal y Telegram | Hecho | No |
 | 5. Medidas de latencia y fiabilidad | Herramienta hecha | No |

@@ -43,11 +43,13 @@
 #define ANILLO_NUM_LEDS         12
 #define ANILLO_BRILLO           60      // de 0 a 255; limita el consumo por USB
 
-// Pantalla: poner a 1 cuando se sepa el modelo y esté programada en pantalla.cpp
+// Pantalla OLED de 128x64 por I2C. Poner a 1 al montarla. El modelo se elige en pantalla.cpp
 #define HAY_PANTALLA            0
+#define PIN_PANTALLA_SDA        21
+#define PIN_PANTALLA_SCL        22
 // Pines reservados, no usar para otra cosa:
-//   pantalla I2C: 21 (SDA) y 22 (SCL)
-//   pantalla SPI: 18 (SCK), 23 (MOSI), 5 (CS), 19 (DC) y 4 (RST)
+//   pantalla SPI, si no fuera I2C: 18 (SCK), 23 (MOSI), 5 (CS), 19 (DC) y 4 (RST)
+//   relé, como ampliación: 33
 //   mensajes de voz, como ampliación: 16 (RX) y 17 (TX)
 
 // ---------- LED de la placa ----------
