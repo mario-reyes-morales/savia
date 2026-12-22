@@ -12,7 +12,7 @@ static uint32_t t_prueba = 0;
 static void llamar(uint32_t ahora)
 {
     luz_llamada_enviando();
-    enlace_timbre(ahora);
+    enlace_llamada(ALERTA_TIMBRE, ahora);
 }
 
 static void on_evento(bool entregado)

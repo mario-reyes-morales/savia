@@ -54,7 +54,7 @@ static int siguiente(uint32_t *t)
     uint32_t ahora = millis();
     portENTER_CRITICAL(&mux);
     for (int a = 0; a < NUM_ALERTAS; a++) {
-        uint32_t caduca = a == ALERTA_TIMBRE ? TELEGRAM_CADUCA_TIMBRE_MS : TELEGRAM_CADUCA_MS;
+        uint32_t caduca = ES_LLAMADA(a) ? TELEGRAM_CADUCA_LLAMADA_MS : TELEGRAM_CADUCA_MS;
         if (!(pendientes & MASCARA(a))) continue;
         if ((int32_t)(ahora - t_aviso[a]) > (int32_t)caduca) {
             pendientes &= (uint8_t)~MASCARA(a);

@@ -96,7 +96,9 @@ void alertas_update(uint32_t ahora)
     }
     actualizar_alertas(ahora);
 
-    if (ahora - alertas[ALERTA_TIMBRE].desde > DURACION_TIMBRE_MS) alertas[ALERTA_TIMBRE].pendiente = false;
+    for (int a = 0; a < NUM_ALERTAS; a++) {
+        if (ES_LLAMADA(a) && ahora - alertas[a].desde > DURACION_LLAMADA_MS) alertas[a].pendiente = false;
+    }
 
     // Un peligro confirmado que sigue activo vuelve a avisar pasado un tiempo
     for (int a = ALERTA_AGUA; a <= ALERTA_FUEGO; a++) {

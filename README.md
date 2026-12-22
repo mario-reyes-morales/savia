@@ -13,9 +13,9 @@ Cada alerta se distingue por cuatro vías: color, ritmo de la luz y la vibració
 |---|---|---|
 | Pasillo | D1 Mini (ESP8266) | Lleva el pulsador de la puerta: es el timbre |
 | Cocina | D1 Mini (ESP8266) | Detecta llama, agua y gas |
-| Avisador | ESP32-WROOM-32D | Es la lámpara: muestra la alerta y tiene el botón «enterado» para quitarla |
+| Avisador | ESP32-WROOM-32D | Es la lámpara: muestra la alerta y tiene el botón «Visto» para quitarla |
 
-Son dos botones distintos: el de la **puerta** llama y el de la **lámpara**, «enterado», quita el aviso.
+Son dos botones distintos: el de la **puerta** llama y el de la **lámpara**, «Visto», quita el aviso.
 
 Los nodos hablan entre sí por ESP-NOW, sin router ni servidor.
 
@@ -63,14 +63,14 @@ Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida
 | Pasillo | `p` | Empieza o detiene la [prueba de enlace](docs/protocolo.md#prueba-de-enlace) |
 | Cocina | `f`, `a`, `g` | Pone o quita fuego, agua o gas simulados |
 | Cocina | `l` | Escribe las lecturas de los sensores, para calibrar (agua en tantos por mil; `no` si está desactivado en `config.h`) |
-| Avisador | `r` | Confirma la alerta, como el botón «enterado» |
+| Avisador | `r` | Confirma la alerta, como el botón «Visto» |
 | Avisador | `w` | Abre el portal de configuración |
 
 ## Avisos al móvil
 
 1. En Telegram, crea un bot con [@BotFather](https://t.me/BotFather) y copia su token. Escríbele un mensaje cualquiera al bot.
 2. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` en el navegador y copia el número `id` que aparece dentro de `chat`.
-3. Enciende el avisador con el botón «enterado» pulsado durante 3 segundos, o escribe `w`.
+3. Enciende el avisador con el botón «Visto» pulsado durante 3 segundos, o escribe `w`.
 4. Conecta el móvil a la red `SAVIA`, con clave `avisador`, y abre `http://192.168.4.1`.
 5. Rellena los datos y guarda. Se quedan en la placa, nunca en el código.
 

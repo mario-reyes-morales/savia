@@ -160,7 +160,7 @@ static void test_con_perdidas_no_falta_ni_se_repite_ninguno()
     empezar(NODO_PASILLO);
     perdida = 0.4;
     for (int i = 0; i < 200; i++) {
-        enlace_timbre(t);
+        enlace_llamada(ALERTA_TIMBRE, t);
         avanzar(5000);
     }
     avanzar(20000);
@@ -173,7 +173,7 @@ static void test_ack_perdido_no_duplica()
     empezar(NODO_PASILLO);
     avanzar(100);
     perder_acks = true;
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(200);
     perder_acks = false;
     avanzar(5000);
@@ -186,8 +186,8 @@ static void test_timbre_viejo_no_se_entrega()
     empezar(NODO_PASILLO);
     avanzar(100);
     perdida = 1;
-    enlace_timbre(t);
-    avanzar(CADUCIDAD_TIMBRE_MS + 1000);
+    enlace_llamada(ALERTA_TIMBRE, t);
+    avanzar(CADUCIDAD_LLAMADA_MS + 1000);
     perdida = 0;
     avanzar(5000);
     TEST_ASSERT_EQUAL(0, saltos[ALERTA_TIMBRE]);
@@ -200,7 +200,7 @@ static void test_latencia()
     empezar(NODO_PASILLO);
     avanzar(100);
     TEST_ASSERT_TRUE(enlace_libre());
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     TEST_ASSERT_FALSE(enlace_libre());
     avanzar(20);
     TEST_ASSERT_TRUE(enlace_libre());
@@ -213,20 +213,20 @@ static void test_latencia()
 static void test_timbre_se_apaga_solo()
 {
     empezar(NODO_PASILLO);
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(20);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
-    avanzar(DURACION_TIMBRE_MS + 10);
+    avanzar(DURACION_LLAMADA_MS + 10);
     COMPROBAR_REPOSO();
 }
 
 static void test_timbre_repetido_vuelve_a_sonar()
 {
     empezar(NODO_PASILLO);
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(10000);
     uint32_t primera = alertas_aviso().desde;
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(10000);
     // Sigue avisando, porque los 15 s cuentan desde la última llamada
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
@@ -238,11 +238,11 @@ static void test_timbre_repetido_vuelve_a_sonar()
 static void test_timbre_tras_confirmar_vuelve_a_avisar()
 {
     empezar(NODO_PASILLO);
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(100);
     alertas_confirmar(t);
     COMPROBAR_REPOSO();
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(100);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
 }
@@ -293,7 +293,7 @@ static void test_prioridad()
     empezar(NODO_COCINA);
     enlace_estado(ALERTA_FUEGO, true, t);
     enlace_estado(ALERTA_AGUA, true, t);
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(500);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
     enlace_estado(ALERTA_FUEGO, false, t);
@@ -355,7 +355,7 @@ static void test_desbordamiento_de_millis()
 {
     empezar(NODO_PASILLO, 0xFFFFFFFF - 5000);
     avanzar(4000);
-    enlace_timbre(t);
+    enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(3000);
     TEST_ASSERT_EQUAL(1, saltos[ALERTA_TIMBRE]);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);

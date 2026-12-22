@@ -18,13 +18,17 @@ typedef enum {
     NUM_ALERTAS
 } alerta_t;
 
+// Las llamadas avisan unos segundos y caducan. El resto son peligros o averías.
+// Para añadir otra, como el telefonillo: docs/arquitectura.md
+#define ES_LLAMADA(alerta)  ((alerta) == ALERTA_TIMBRE)
+
 // Varias alertas caben en un byte: un bit por cada una
 #define MASCARA(alerta)  ((uint8_t)(1u << (alerta)))
 
 typedef enum {
     AVISO_REPOSO,
-    AVISO_FIJO,       // confirmada, pero la causa sigue
-    AVISO_PARPADEO    // nadie la ha confirmado todavía
+    AVISO_FIJO,       // alguien la ha visto, pero la causa sigue
+    AVISO_PARPADEO    // nadie ha pulsado "Visto" todavía
 } modo_aviso_t;
 
 typedef struct {

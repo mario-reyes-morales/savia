@@ -37,7 +37,7 @@
 #define GAS_CALENTAMIENTO_MS    (15UL * 60 * 1000)
 
 // ---------- Avisador (ESP32-WROOM-32D de 38 pines) ----------
-#define PIN_ENTERADO            25      // botón de la lámpara, a GND
+#define PIN_VISTO               25      // botón de la lámpara, a GND
 #define PIN_VIBRACION           26      // entrada IN del módulo de vibración
 #define PIN_ANILLO              27      // entrada DI del anillo CJMCU-2812
 #define PIN_ZUMBADOR            32      // entrada del módulo de zumbador pasivo
@@ -70,10 +70,10 @@
 #define LATIDO_MS               10000
 #define INTENTOS_POR_CANAL      4       // fallos seguidos antes de buscar al avisador
 #define INTENTOS_BUSCANDO       2       // intentos en cada canal durante la búsqueda
-#define CADUCIDAD_TIMBRE_MS     30000   // un timbre más viejo ya no se entrega
+#define CADUCIDAD_LLAMADA_MS    30000   // una llamada más vieja ya no se entrega
 
 // ---------- Alertas ----------
-#define DURACION_TIMBRE_MS      15000
+#define DURACION_LLAMADA_MS     15000
 #define REPETIR_AVISO_MS        (5UL * 60 * 1000)   // peligro confirmado que sigue activo
 #define NODO_PERDIDO_MS         35000               // tres latidos y un margen
 
@@ -86,7 +86,7 @@
 #define WIFI_REINTENTO_MS       (2UL * 60 * 1000)
 #define TELEGRAM_REINTENTO_MS   5000
 #define TELEGRAM_CADUCA_MS      (10UL * 60 * 1000)
-#define TELEGRAM_CADUCA_TIMBRE_MS 60000
+#define TELEGRAM_CADUCA_LLAMADA_MS 60000
 
 // ---------- Prueba de enlace (comando "p" del pasillo) ----------
 #define PRUEBA_NUM_ENVIOS       100

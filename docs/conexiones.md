@@ -31,7 +31,7 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 
 | Componente | Pin | Alimentación |
 |---|---|---|
-| Botón «enterado» | P25 y GND | no lleva |
+| Botón «Visto» | P25 y GND | no lleva |
 | Módulo de vibración, IN | P26 | según el módulo |
 | Anillo LED, DI | P27 | 5V y GND |
 | Zumbador pasivo, entrada | P32 | según el módulo |

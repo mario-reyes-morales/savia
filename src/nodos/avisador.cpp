@@ -38,14 +38,14 @@ static void escribir_aviso(const aviso_t *aviso)
     anterior = *aviso;
 
     if (aviso->modo == AVISO_REPOSO) Serial.println("Sin alertas");
-    else if (aviso->modo == AVISO_FIJO) Serial.printf("%s (confirmada, sigue activa)\n", alertas_nombre(aviso->alerta));
+    else if (aviso->modo == AVISO_FIJO) Serial.printf("%s (vista, sigue activa)\n", alertas_nombre(aviso->alerta));
     else Serial.println(alertas_nombre(aviso->alerta));
 
     if (alertas_nodo_perdido(NODO_PASILLO)) Serial.println("  sin noticias del pasillo");
     if (alertas_nodo_perdido(NODO_COCINA)) Serial.println("  sin noticias de la cocina");
 }
 
-// Mantener pulsado "enterado" al encender abre el portal de configuración
+// Mantener pulsado "Visto" al encender abre el portal de configuración
 static bool piden_portal(void)
 {
     uint32_t inicio = millis();
@@ -63,7 +63,7 @@ void setup()
     alertas_init();
     avisos_init();
     pantalla_init();
-    pulsador_init(PIN_ENTERADO);
+    pulsador_init(PIN_VISTO);
     if (!radio_init(CANAL_INICIAL)) {
         Serial.println("ERROR: no arranca ESP-NOW. Reinicio en 3 s");
         delay(3000);

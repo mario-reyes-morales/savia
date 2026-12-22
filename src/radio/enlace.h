@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     tipo_mensaje_t tipo;
     uint32_t secuencia;
-    bool     entregado;     // false: era un timbre y ha caducado
+    bool     entregado;     // false: era una llamada y ha caducado
     uint32_t latencia_ms;   // desde que se crea hasta que llega el ACK
     uint16_t intentos;
     uint8_t  canal;
@@ -20,7 +20,8 @@ typedef struct {
 
 void enlace_init(nodo_t nodo, uint32_t arranque, const enlace_radio_t *radio,
                  void (*on_resultado)(const resultado_t *r));
-void enlace_timbre(uint32_t ahora);
+// Timbre u otra llamada
+void enlace_llamada(alerta_t alerta, uint32_t ahora);
 // Se puede llamar siempre: solo envía cuando el estado cambia
 void enlace_estado(alerta_t alerta, bool activa, uint32_t ahora);
 void enlace_update(uint32_t ahora);

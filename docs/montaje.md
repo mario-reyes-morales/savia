@@ -35,7 +35,7 @@ Si no llega: acerca las placas a un metro, reinicia las dos con su botón y comp
 
 Añade una pieza cada vez. Para provocar una alerta, escribe `t` en el pasillo.
 
-1. **Botón «enterado»** entre P25 y GND. Al pulsarlo se quita el timbre.
+1. **Botón «Visto»** entre P25 y GND. Al pulsarlo se quita el timbre.
 2. **Anillo LED.** Al encender hace rojo, verde y azul, y el timbre se ve blanco.
    - No se enciende: revisa que el cable de datos esté en DI y no en DO.
    - Colores cambiados: cambia `NEO_GRB` por `NEO_RGB` en `src/actuadores/avisos.cpp`.

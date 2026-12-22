@@ -60,9 +60,9 @@ static void encolar(alerta_t alerta, bool activa, uint32_t ahora)
     cola[en_cola++] = { MSG_EVENTO, alerta, activa, ahora };
 }
 
-void enlace_timbre(uint32_t ahora)
+void enlace_llamada(alerta_t alerta, uint32_t ahora)
 {
-    encolar(ALERTA_TIMBRE, true, ahora);
+    encolar(alerta, true, ahora);
 }
 
 void enlace_estado(alerta_t alerta, bool activa, uint32_t ahora)
@@ -93,10 +93,10 @@ static void terminar(bool entregado, uint32_t ahora)
     cb_resultado(&r);
 }
 
-// Avisar de un timbre de hace rato confunde más que ayuda
+// Avisar de una llamada de hace rato confunde más que ayuda
 static bool caducado(const pendiente_t *p, uint32_t ahora)
 {
-    return p->tipo == MSG_EVENTO && p->alerta == ALERTA_TIMBRE && ahora - p->creado > CADUCIDAD_TIMBRE_MS;
+    return p->tipo == MSG_EVENTO && ES_LLAMADA(p->alerta) && ahora - p->creado > CADUCIDAD_LLAMADA_MS;
 }
 
 static bool elegir_siguiente(uint32_t ahora)

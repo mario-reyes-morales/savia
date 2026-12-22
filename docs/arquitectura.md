@@ -10,7 +10,7 @@ flowchart LR
   A -. ACK .-> C
   A --> L[Anillo LED, vibración y zumbador]
   A -. pendiente .-> D[Pantalla]
-  B[Botón enterado] --> A
+  B[Botón Visto] --> A
   A -. Wi-Fi .-> M[Telegram en el móvil]
 ```
 
@@ -73,12 +73,23 @@ La vibración sigue el ritmo de la luz, salvo en «nodo perdido», que solo vibr
 
 **Colores.** Se eligieron simulando los tres tipos de daltonismo (protanopia, deuteranopia y tritanopia, modelo de Machado de 2009) y midiendo la distancia entre cada par de colores en el diagrama u'v'. Con el gas en naranja, como estaba antes, fuego y gas quedaban casi iguales (distancia de 0,00). En magenta, la menor distancia entre dos alertas cualesquiera es de 0,04. Es un cálculo: falta comprobarlo con el anillo y el difusor reales, y mejor aún con personas con daltonismo. Aun así, el color nunca es la única señal.
 
-- **Confirmar:** el botón confirma solo la alerta que se está mostrando. Si hay otra pendiente, aparece a continuación.
+- **Botón «Visto»:** confirma solo la alerta que se está mostrando. Si hay otra pendiente, aparece a continuación.
 - **Timbre:** avisa 15 s o hasta confirmarlo. Cada nueva llamada vuelve a empezar el ding-dong y los 15 s. Mantener el botón apretado cuenta como una sola llamada. El LED de la puerta parpadea mientras se envía y queda fijo 3 s cuando la lámpara lo recibe: indica que el aviso ha llegado, no que alguien vaya a abrir.
 - **Fuego, gas y agua:** parpadean hasta confirmarlas, aunque la causa desaparezca, para que no pasen inadvertidas. Si se confirman y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
 - **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves con vibración cada 20 s. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
 
 Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos por segundo de las WCAG.
+
+### Añadir otra llamada
+
+El timbre que ya hay en casa y el telefonillo podrían avisar por separado, cada uno con su sonido y su color. El programa admite 8 alertas y usa 5. Los pasos son:
+
+1. `src/tipos.h`: añadir, por ejemplo, `ALERTA_TELEFONILLO` justo después de `ALERTA_TIMBRE`, e incluirla en `ES_LLAMADA`. Con eso ya dura 15 s y caduca igual que el timbre.
+2. Darle nombre en `control/alertas.cpp`, color en `actuadores/avisos.cpp`, melodía en `actuadores/melodias.cpp` y dibujo en `actuadores/pantalla.cpp`. Las tablas siguen el orden de `tipos.h`.
+3. Escribir en `sensores/` el módulo que la detecta y llamar a `enlace_llamada()` desde su nodo.
+4. Volver a cargar los tres programas, porque cambian los números del protocolo.
+
+La detección se haría sin tocar los cables de esos aparatos: por ejemplo, con un micrófono junto al altavoz o un sensor de luz sobre su piloto. Depende de cada aparato.
 
 ## Fases
 
