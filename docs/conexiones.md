@@ -1,0 +1,48 @@
+# Conexiones
+
+Desconecta el USB antes de cambiar cables. **No conectes nada del timbre ni del telefonillo reales a estas placas**: pueden llevar 230 V.
+
+## Pasillo (D1 Mini)
+
+| Componente | Pin |
+|---|---|
+| Pulsador, una patilla | D2 |
+| Pulsador, otra patilla | G (GND) |
+
+## Cocina (D1 Mini)
+
+| Componente | Pin | Alimentación |
+|---|---|---|
+| Llama, salida DO | D5 | 3V3 y GND |
+| Agua, salida S | A0 | 3V3 y GND |
+| Gas, salida DO | D6, **con divisor** | 5V y GND |
+
+La D1 Mini solo tiene una entrada analógica. Se reserva para el agua, y llama y gas usan su salida digital.
+
+El módulo de gas trabaja a 5 V y su salida también puede dar 5 V, demasiado para la D1 Mini. Divisor: DO → 10 kΩ → D6, y D6 → 22 kΩ → GND. Mide con el polímetro que D6 no pase de 3,3 V antes de conectarlo.
+
+Los sensores están desactivados en `include/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HAY_GAS`). Ponlos a `true` según los montes.
+
+## Avisador (ESP32 en la placa de expansión)
+
+| Componente | Pin | Alimentación |
+|---|---|---|
+| Botón «enterado» | P25 y GND | no lleva |
+| Módulo de vibración, IN | P26 | según el módulo |
+| Anillo LED, DI | P27 | 5V y GND |
+
+- La placa de expansión tiene un puente amarillo que parece elegir 3,3 V o 5 V para las filas V. **Compruébalo con el polímetro** antes de conectar nada a V. Los pines de señal no admiten 5 V.
+- Un motor suelto no se conecta a un pin: necesita transistor y diodo. Con un módulo que ya los traiga no hace falta nada más.
+- El anillo a 5 V espera una señal algo mayor que los 3,3 V de la ESP32. Suele funcionar con un cable corto. Si parpadea raro, hace falta un adaptador de nivel 74AHCT125.
+- El código supone 12 LED. Cámbialo en `NUM_LEDS_ANILLO`, en `platformio.ini`.
+- Puede que la ESP32 no tenga LED de usuario. Hasta montar el anillo, el aviso se ve en el monitor serie.
+
+## Memoria de las D1 Mini
+
+El anuncio indica «4 Mbit» (512 KB), pero los módulos ESP-12F suelen llevar 4 MB. Se comprueba así, con la placa conectada:
+
+```
+pio pkg exec -p tool-esptoolpy -- esptool.py flash_id
+```
+
+El programa ocupa unos 270 KB, así que cabe en ambos casos. Actualizar por Wi-Fi solo sería viable con 4 MB.
