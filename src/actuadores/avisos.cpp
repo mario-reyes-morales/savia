@@ -55,9 +55,17 @@ void avisos_init(void)
 
 void avisos_mostrar(const aviso_t *aviso, uint32_t ahora)
 {
+    // El ritmo se cuenta desde que cambia el aviso, para que empiece siempre encendido
+    static aviso_t anterior = { AVISO_REPOSO, ALERTA_NODO_PERDIDO };
+    static uint32_t t_inicio = 0;
+    if (aviso->modo != anterior.modo || aviso->alerta != anterior.alerta) {
+        anterior = *aviso;
+        t_inicio = ahora;
+    }
+
     const patron_t *p = &PATRONES[aviso->alerta];
     bool parpadeo = aviso->modo == AVISO_PARPADEO;
-    bool pulso = ahora % (p->encendido_ms + p->apagado_ms) < p->encendido_ms;
+    bool pulso = (ahora - t_inicio) % (p->encendido_ms + p->apagado_ms) < p->encendido_ms;
     bool luz = aviso->modo == AVISO_FIJO || (parpadeo && pulso);
 
     pintar(luz ? Adafruit_NeoPixel::Color(p->r, p->g, p->b) : 0);
