@@ -462,7 +462,6 @@ static void test_433_reconoce_el_mismo_boton()
 {
     empezar433();
     trama(0xA53C71);
-    trama(0xA53C71);
     TEST_ASSERT_EQUAL(0, reconocidos);
     trama(0xA53C71);
     TEST_ASSERT_EQUAL(1, reconocidos);
@@ -476,11 +475,21 @@ static void test_433_reconoce_el_mismo_boton()
 static void test_433_distingue_otro_boton()
 {
     empezar433();
-    for (int i = 0; i < 3; i++) trama(0xA53C71);
+    for (int i = 0; i < 2; i++) trama(0xA53C71);
     codigo_t uno = reconocido;
-    for (int i = 0; i < 3; i++) trama(0xA53C73);
+    for (int i = 0; i < 2; i++) trama(0xA53C73);
     TEST_ASSERT_EQUAL(2, reconocidos);
     TEST_ASSERT_FALSE(codigo433_iguales(&uno, &reconocido));
+}
+
+// Tres repeticiones, muy juntas, y la primera estropeada por el ruido anterior
+static void test_433_con_pocas_repeticiones()
+{
+    empezar433();
+    pulso(500, true);
+    pulso(400, false);
+    for (int i = 0; i < 3; i++) trama(0xA53C71, 2300);
+    TEST_ASSERT_GREATER_THAN(0, reconocidos);
 }
 
 static void test_433_ignora_el_ruido()
@@ -524,6 +533,7 @@ int main()
     RUN_TEST(test_melodia_se_repite);
     RUN_TEST(test_433_reconoce_el_mismo_boton);
     RUN_TEST(test_433_distingue_otro_boton);
+    RUN_TEST(test_433_con_pocas_repeticiones);
     RUN_TEST(test_433_ignora_el_ruido);
     return UNITY_END();
 }

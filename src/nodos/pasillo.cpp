@@ -27,6 +27,7 @@ static void leer_consola(uint32_t ahora)
         char c = Serial.read();
         if (c == 't') llamar(ahora);
         if (c == 'c') timbre433_aprender(ahora);
+        if (c == 'd') timbre433_diagnosticar(ahora);
         if (c == 'p') prueba_restantes = prueba_restantes > 0 ? 0 : PRUEBA_NUM_ENVIOS;
     }
 }
@@ -43,7 +44,7 @@ static void prueba_update(uint32_t ahora)
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("\nPASILLO. t: simular timbre, p: prueba de enlace, c: aprender el timbre de 433 MHz");
+    Serial.println("\nPASILLO. t: simular timbre, p: prueba de enlace, c y d: aprender y diagnosticar el timbre de 433 MHz");
     pulsador_init(PIN_TIMBRE);
     timbre433_init();
     luz_llamada_init();

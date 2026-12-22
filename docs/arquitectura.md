@@ -83,7 +83,7 @@ Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos p
 
 ### Botón inalámbrico de 433 MHz
 
-No hace falta conocer el protocolo del botón. El nodo mide la duración de cada pulso, los clasifica en cortos y largos, y resume cada trama en una huella. En modo aprendizaje guarda en la placa la primera que llega 3 veces seguidas. Después, cuando la vuelve a oír, avisa como «timbre».
+No hace falta conocer el protocolo del botón. El nodo mide la duración de cada pulso, los clasifica en cortos y largos, y resume cada trama en una huella. En modo aprendizaje guarda en la placa la primera que llega 2 veces seguidas. Después, cuando la vuelve a oír, avisa como «timbre».
 
 - Una llamada larga cuenta una sola vez: hace falta 1 s de silencio para que cuente otra.
 - Solo sirve si el botón transmite encendiendo y apagando la señal (OOK), lo más habitual en timbres sencillos, y siempre con el mismo código. Si usa FSK o un código que cambia, el RXB6 no vale y se usa el pulsador con cable.

@@ -97,7 +97,7 @@ Si el ACK no llega en 80 ms, el pasillo repite desde el paso 4 con **el mismo** 
 
 **`timbre433.cpp`.** Mide la señal del botón inalámbrico. Una interrupción apunta cuánto dura cada pulso y `loop()` los procesa después. El código aprendido se guarda en la memoria de la placa.
 
-**`codigo433.cpp`.** Reconoce el botón sin saber su protocolo. Clasifica cada pulso en corto o largo, calcula con todos un número (la huella, con el algoritmo FNV-1a) y lo da por bueno si llega 3 veces seguidas. El ruido no se repite igual.
+**`codigo433.cpp`.** Reconoce el botón sin saber su protocolo. Clasifica cada pulso en corto o largo, calcula con todos un número (la huella, con el algoritmo FNV-1a) y lo da por bueno si llega 2 veces seguidas. El ruido no se repite igual.
 
 ## `red/`
 

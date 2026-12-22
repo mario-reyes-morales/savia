@@ -60,10 +60,12 @@ Es el timbre de la casa. Empieza por el botón inalámbrico y, si no se puede le
 
 | Si pasa esto | Prueba |
 |---|---|
-| `no se ha repetido ningun codigo` | Repite más cerca, y mantén pulsado el botón. Copia la línea `RF,...`: sirve para ajustar el programa |
-| `RF,0`, sin ninguna trama | Revisa DATA, la alimentación y la antena. Si todo está bien, puede que el botón no use OOK |
-| Aprende, pero luego no avisa siempre | Acerca el nodo a la puerta. Si no basta, baja `RF_REPETICIONES` a 2 |
-| Avisa sin que llame nadie | Vuelve a aprenderlo: pudo guardar otro mando cercano |
+| `no se ha repetido ningun codigo` | Repite más cerca y mantén pulsado el botón. Si sigue igual, escribe `d` y llama varias veces: la línea `RF,...` que sale sirve para ajustar el programa |
+| Con `d` sale `RF,0` o muy pocos pulsos | Revisa DATA, la alimentación y la antena |
+| Con `d` salen muchos pulsos, pero no cambian al llamar | Puede que el botón no use OOK: el RXB6 no sirve y toca el pulsador con cable |
+| Aprende, pero luego no avisa nunca | Escribe `c` y vuelve a llamar. Si pone `distinto del anterior`, el código cambia en cada pulsación y no sirve |
+| Aprende, pero a veces no avisa | Acerca el nodo a la puerta y revisa la antena |
+| Avisa sin que llame nadie | Vuelve a aprenderlo: pudo guardar otro mando cercano. Si sigue, sube `RF_REPETICIONES` a 3 |
 
 ### Pulsador con cable
 

@@ -63,6 +63,7 @@ Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida
 | Pasillo | `t` | Simula el timbre |
 | Pasillo | `p` | Empieza o detiene la [prueba de enlace](docs/protocolo.md#prueba-de-enlace) |
 | Pasillo | `c` | Aprende el botón inalámbrico de la puerta: hay 20 segundos para llamar |
+| Pasillo | `d` | Escucha 5 segundos y escribe la señal de 433 MHz tal como llega, para estudiarla |
 | Cocina | `f`, `a`, `g` | Pone o quita fuego, agua o gas simulados |
 | Cocina | `l` | Escribe las lecturas de los sensores, para calibrar (agua en tantos por mil; `no` si está desactivado en `config.h`) |
 | Avisador | `r` | Lo mismo que el botón «Apagar alarma» |
