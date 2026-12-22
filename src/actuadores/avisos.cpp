@@ -68,10 +68,10 @@ void avisos_init(void)
 
 void avisos_mostrar(const aviso_t *aviso, uint32_t ahora)
 {
-    // El ritmo se cuenta desde que cambia el aviso, para que empiece siempre encendido
-    static aviso_t anterior = { AVISO_REPOSO, ALERTA_NODO_PERDIDO };
+    // El ritmo empieza de nuevo al cambiar el aviso o si vuelven a llamar al timbre
+    static aviso_t anterior = { AVISO_REPOSO, ALERTA_NODO_PERDIDO, 0 };
     static uint32_t t_inicio = 0;
-    if (aviso->modo != anterior.modo || aviso->alerta != anterior.alerta) {
+    if (aviso->modo != anterior.modo || aviso->alerta != anterior.alerta || aviso->desde != anterior.desde) {
         anterior = *aviso;
         t_inicio = ahora;
     }

@@ -117,12 +117,12 @@ void alertas_confirmar(uint32_t ahora)
 aviso_t alertas_aviso(void)
 {
     for (int a = NUM_ALERTAS - 1; a >= 0; a--) {
-        if (alertas[a].pendiente) return { AVISO_PARPADEO, (alerta_t)a };
+        if (alertas[a].pendiente) return { AVISO_PARPADEO, (alerta_t)a, alertas[a].desde };
     }
     for (int a = NUM_ALERTAS - 1; a >= 0; a--) {
-        if (alertas[a].activa) return { AVISO_FIJO, (alerta_t)a };
+        if (alertas[a].activa) return { AVISO_FIJO, (alerta_t)a, alertas[a].desde };
     }
-    return { AVISO_REPOSO, ALERTA_NODO_PERDIDO };
+    return { AVISO_REPOSO, ALERTA_NODO_PERDIDO, 0 };
 }
 
 uint8_t alertas_nuevas(void)

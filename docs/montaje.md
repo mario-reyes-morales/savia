@@ -46,7 +46,12 @@ Añade una pieza cada vez. Para provocar una alerta, escribe `t` en el pasillo.
 
 ## 4. Montar el pasillo
 
-Pulsador entre D2 y G. Al pulsarlo debe pasar lo mismo que con la `t`.
+Es el timbre de la casa.
+
+1. **Pulsador** entre D2 y G. Al pulsarlo debe pasar lo mismo que con la `t`.
+2. **LED de llamada** en D1, con su resistencia. Al llamar parpadea y enseguida queda fijo 3 s. Suele ser tan rápido que el parpadeo no se ve.
+3. Apaga la lámpara y llama: el LED debe parpadear sin quedarse fijo, y apagarse a los 30 s.
+4. Pulsa varias veces seguidas: el ding-dong empieza de nuevo cada vez.
 
 ## 5. Montar la cocina
 

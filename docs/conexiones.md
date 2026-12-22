@@ -6,8 +6,12 @@ Desconecta el USB antes de cambiar cables. **No conectes nada del timbre ni del 
 
 | Componente | Pin |
 |---|---|
-| Pulsador, una patilla | D2 |
-| Pulsador, otra patilla | G (GND) |
+| Pulsador de la puerta, una patilla | D2 |
+| Pulsador de la puerta, otra patilla | G (GND) |
+| LED de llamada, patilla larga, con una resistencia de 330 Ω | D1 |
+| LED de llamada, patilla corta | G (GND) |
+
+La placa va dentro de casa y solo el pulsador y el LED salen a la puerta. Si con un cable de varios metros llama solo, añade una resistencia de 4,7 kΩ entre D2 y 3V3. El LED es opcional.
 
 ## Cocina (D1 Mini)
 

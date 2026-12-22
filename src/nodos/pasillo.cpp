@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "nodo_sensor.h"
 #include "enlace.h"
+#include "luz_llamada.h"
 #include "pulsador.h"
 #include "config.h"
 
@@ -8,11 +9,22 @@
 static int prueba_restantes = 0;
 static uint32_t t_prueba = 0;
 
+static void llamar(uint32_t ahora)
+{
+    luz_llamada_enviando();
+    enlace_timbre(ahora);
+}
+
+static void on_evento(bool entregado)
+{
+    luz_llamada_resultado(entregado, millis());
+}
+
 static void leer_consola(uint32_t ahora)
 {
     while (Serial.available()) {
         char c = Serial.read();
-        if (c == 't') enlace_timbre(ahora);
+        if (c == 't') llamar(ahora);
         if (c == 'p') prueba_restantes = prueba_restantes > 0 ? 0 : PRUEBA_NUM_ENVIOS;
     }
 }
@@ -23,7 +35,7 @@ static void prueba_update(uint32_t ahora)
     if (prueba_restantes == 0 || !enlace_libre() || ahora - t_prueba < PRUEBA_PAUSA_MS) return;
     t_prueba = ahora;
     prueba_restantes--;
-    enlace_timbre(ahora);
+    llamar(ahora);
 }
 
 void setup()
@@ -31,7 +43,8 @@ void setup()
     Serial.begin(115200);
     Serial.println("\nPASILLO. t: simular timbre, p: empezar o parar la prueba de enlace");
     pulsador_init(PIN_TIMBRE);
-    nodo_sensor_init(NODO_PASILLO);
+    luz_llamada_init();
+    nodo_sensor_init(NODO_PASILLO, on_evento);
 }
 
 void loop()
@@ -39,7 +52,8 @@ void loop()
     uint32_t ahora = millis();
     leer_consola(ahora);
     prueba_update(ahora);
-    if (pulsador_pulsado(ahora)) enlace_timbre(ahora);
+    if (pulsador_pulsado(ahora)) llamar(ahora);
     nodo_sensor_update(ahora);
+    luz_llamada_update(ahora);
     delay(1);
 }

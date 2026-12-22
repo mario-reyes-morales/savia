@@ -4,7 +4,9 @@
 // al cambiar el montaje. Las conexiones están explicadas en docs/conexiones.md
 
 // ---------- Pasillo (D1 Mini) ----------
-#define PIN_TIMBRE              D2      // pulsador a GND
+#define PIN_TIMBRE              D2      // pulsador de la puerta, a GND
+#define PIN_LUZ_LLAMADA         D1      // LED junto al pulsador, con resistencia de 330 ohmios
+#define LUZ_RECIBIDO_MS         3000
 
 // ---------- Cocina (D1 Mini) ----------
 #define PIN_LLAMA               D5      // salida DO del módulo
@@ -35,7 +37,7 @@
 #define GAS_CALENTAMIENTO_MS    (15UL * 60 * 1000)
 
 // ---------- Avisador (ESP32-WROOM-32D de 38 pines) ----------
-#define PIN_ENTERADO            25      // pulsador a GND
+#define PIN_ENTERADO            25      // botón de la lámpara, a GND
 #define PIN_VIBRACION           26      // entrada IN del módulo de vibración
 #define PIN_ANILLO              27      // entrada DI del anillo CJMCU-2812
 #define PIN_ZUMBADOR            32      // entrada del módulo de zumbador pasivo

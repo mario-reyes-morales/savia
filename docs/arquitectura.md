@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  T[Pulsador o timbre] --> P[Pasillo<br/>D1 Mini]
+  T[Pulsador de la puerta] --> P[Pasillo<br/>D1 Mini]
   S[Llama, agua, gas] --> C[Cocina<br/>D1 Mini]
   P -- ESP-NOW --> A[Avisador<br/>ESP32]
   C -- ESP-NOW --> A
@@ -39,7 +39,8 @@ Cada módulo es un par `.h` y `.cpp` con funciones que empiezan por su nombre: `
 | `sensores/` | `sensor_llama`, `sensor_agua`, `sensor_gas` | Un módulo por sensor |
 | | `pulsador`, `filtro` | Botón y filtros contra rebotes y ruido |
 | `control/` | `alertas` | Prioridades, confirmación y nodos perdidos |
-| `actuadores/` | `avisos` | Anillo LED, vibración y zumbador |
+| `actuadores/` | `luz_llamada` | LED que confirma la llamada en la puerta |
+| | `avisos` | Anillo LED, vibración y zumbador |
 | | `melodias` | Sonido de cada alerta |
 | | `pantalla` | Texto e icono, para una OLED de 128x64. Desactivado hasta confirmar el modelo |
 | `red/` | `ajustes`, `portal`, `wifi_manager`, `telegram` | Configuración, Wi-Fi y avisos al móvil |
@@ -73,7 +74,7 @@ La vibración sigue el ritmo de la luz, salvo en «nodo perdido», que solo vibr
 **Colores.** Se eligieron simulando los tres tipos de daltonismo (protanopia, deuteranopia y tritanopia, modelo de Machado de 2009) y midiendo la distancia entre cada par de colores en el diagrama u'v'. Con el gas en naranja, como estaba antes, fuego y gas quedaban casi iguales (distancia de 0,00). En magenta, la menor distancia entre dos alertas cualesquiera es de 0,04. Es un cálculo: falta comprobarlo con el anillo y el difusor reales, y mejor aún con personas con daltonismo. Aun así, el color nunca es la única señal.
 
 - **Confirmar:** el botón confirma solo la alerta que se está mostrando. Si hay otra pendiente, aparece a continuación.
-- **Timbre:** avisa 15 s o hasta confirmarlo.
+- **Timbre:** avisa 15 s o hasta confirmarlo. Cada nueva llamada vuelve a empezar el ding-dong y los 15 s. Mantener el botón apretado cuenta como una sola llamada. El LED de la puerta parpadea mientras se envía y queda fijo 3 s cuando la lámpara lo recibe: indica que el aviso ha llegado, no que alguien vaya a abrir.
 - **Fuego, gas y agua:** parpadean hasta confirmarlas, aunque la causa desaparezca, para que no pasen inadvertidas. Si se confirman y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
 - **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves con vibración cada 20 s. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
 
@@ -90,7 +91,7 @@ Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos p
 | 3. Sensores de llama, agua y gas | Hecho, falta calibrar | No |
 | 4. Wi-Fi, portal y Telegram | Hecho | No |
 | 5. Medidas de latencia y fiabilidad | Herramienta hecha | No |
-| 6. Timbre y telefonillo reales | Depende de los aparatos | No |
+| 6. Avisar también del timbre o el telefonillo que ya hay en casa | Ampliación, depende de los aparatos | No |
 
 ## Limitaciones conocidas
 

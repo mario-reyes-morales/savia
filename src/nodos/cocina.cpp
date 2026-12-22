@@ -40,7 +40,7 @@ void setup()
     sensor_llama_init();
     sensor_agua_init();
     sensor_gas_init();
-    nodo_sensor_init(NODO_COCINA);
+    nodo_sensor_init(NODO_COCINA, nullptr);
 }
 
 void loop()

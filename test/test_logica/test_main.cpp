@@ -220,6 +220,33 @@ static void test_timbre_se_apaga_solo()
     COMPROBAR_REPOSO();
 }
 
+static void test_timbre_repetido_vuelve_a_sonar()
+{
+    empezar(NODO_PASILLO);
+    enlace_timbre(t);
+    avanzar(10000);
+    uint32_t primera = alertas_aviso().desde;
+    enlace_timbre(t);
+    avanzar(10000);
+    // Sigue avisando, porque los 15 s cuentan desde la última llamada
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
+    TEST_ASSERT_NOT_EQUAL(primera, alertas_aviso().desde);
+    avanzar(6000);
+    COMPROBAR_REPOSO();
+}
+
+static void test_timbre_tras_confirmar_vuelve_a_avisar()
+{
+    empezar(NODO_PASILLO);
+    enlace_timbre(t);
+    avanzar(100);
+    alertas_confirmar(t);
+    COMPROBAR_REPOSO();
+    enlace_timbre(t);
+    avanzar(100);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
+}
+
 static void test_fuego_exige_confirmacion()
 {
     empezar(NODO_COCINA);
@@ -375,6 +402,8 @@ int main()
     RUN_TEST(test_timbre_viejo_no_se_entrega);
     RUN_TEST(test_latencia);
     RUN_TEST(test_timbre_se_apaga_solo);
+    RUN_TEST(test_timbre_repetido_vuelve_a_sonar);
+    RUN_TEST(test_timbre_tras_confirmar_vuelve_a_avisar);
     RUN_TEST(test_fuego_exige_confirmacion);
     RUN_TEST(test_fuego_confirmado_sigue_visible_y_repite);
     RUN_TEST(test_fuego_breve_sin_conexion_tambien_avisa);

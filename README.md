@@ -2,15 +2,20 @@
 
 **Sistema de Alertas para discapacidad VIsual y Auditiva**
 
-TFG de Ingeniería de Computadores. Varios nodos repartidos por la casa detectan el timbre, fuego, agua o gas, y un avisador lo convierte en luz, sonido y vibración para personas con discapacidad auditiva o visual.
+TFG de Ingeniería de Computadores. Es un **timbre para casa** y un sistema de alertas, pensado para personas con discapacidad auditiva o visual:
+
+- **Timbre propio.** Un pulsador en la puerta avisa en la lámpara con luz, sonido y vibración, y si se configura, también en el móvil. No depende del timbre que ya haya en casa.
+- **Alertas de la cocina.** Avisa de fuego, agua o gas.
 
 Cada alerta se distingue por cuatro vías: color, ritmo de la luz y la vibración, melodía y, cuando esté montada, texto en una pantalla. Ninguna depende solo del color.
 
 | Nodo | Placa | Qué hace |
 |---|---|---|
-| Pasillo | D1 Mini (ESP8266) | Detecta el timbre |
+| Pasillo | D1 Mini (ESP8266) | Lleva el pulsador de la puerta: es el timbre |
 | Cocina | D1 Mini (ESP8266) | Detecta llama, agua y gas |
-| Avisador | ESP32-WROOM-32D | Muestra la alerta y permite confirmarla |
+| Avisador | ESP32-WROOM-32D | Es la lámpara: muestra la alerta y tiene el botón «enterado» para quitarla |
+
+Son dos botones distintos: el de la **puerta** llama y el de la **lámpara**, «enterado», quita el aviso.
 
 Los nodos hablan entre sí por ESP-NOW, sin router ni servidor.
 

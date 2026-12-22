@@ -33,7 +33,7 @@ static void leer_consola(uint32_t ahora)
 
 static void escribir_aviso(const aviso_t *aviso)
 {
-    static aviso_t anterior = { AVISO_REPOSO, ALERTA_NODO_PERDIDO };
+    static aviso_t anterior = { AVISO_REPOSO, ALERTA_NODO_PERDIDO, 0 };
     if (aviso->modo == anterior.modo && aviso->alerta == anterior.alerta) return;
     anterior = *aviso;
 

@@ -30,4 +30,5 @@ typedef enum {
 typedef struct {
     modo_aviso_t modo;
     alerta_t     alerta;
+    uint32_t     desde;   // cambia cada vez que vuelve a saltar, para empezar de nuevo
 } aviso_t;

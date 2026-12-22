@@ -4,16 +4,20 @@
 #include "radio.h"
 #include "config.h"
 
+static void (*cb_evento)(bool entregado);
+
 // Una línea por mensaje, en CSV, para poder analizarla con herramientas/resumen.py
 static void on_resultado(const resultado_t *r)
 {
     Serial.printf("RES,%s,%lu,%d,%lu,%u,%u\n", r->tipo == MSG_EVENTO ? "evento" : "latido",
                   (unsigned long)r->secuencia, r->entregado, (unsigned long)r->latencia_ms,
                   r->intentos, r->canal);
+    if (r->tipo == MSG_EVENTO && cb_evento != nullptr) cb_evento(r->entregado);
 }
 
-void nodo_sensor_init(nodo_t nodo)
+void nodo_sensor_init(nodo_t nodo, void (*on_evento)(bool entregado))
 {
+    cb_evento = on_evento;
     pinMode(PIN_LED, OUTPUT);
     digitalWrite(PIN_LED, !LED_NIVEL_ON);
     if (!radio_init(CANAL_INICIAL)) {

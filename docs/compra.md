@@ -6,7 +6,8 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 
 | Pieza | Cantidad | Precio | Dónde |
 |---|---|---|---|
-| Pulsador | 2 | < 1 € | Laboratorio |
+| Pulsador: uno para la lámpara y otro para la puerta | 2 | < 1 € | Laboratorio |
+| LED y resistencia de 330 Ω, para la puerta | 1 | < 1 € | Laboratorio |
 | Módulo de llama con salida digital DO | 1 | 3 €* | Laboratorio o compra |
 | Sensor de agua analógico | 1 | 4 €* | Laboratorio o compra |
 | Módulo de vibración con transistor incluido | 1 | 2-4 € | Compra |
