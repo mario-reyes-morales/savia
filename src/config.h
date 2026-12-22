@@ -8,6 +8,16 @@
 #define PIN_LUZ_LLAMADA         D1      // LED junto al pulsador, con resistencia de 330 ohmios
 #define LUZ_RECIBIDO_MS         3000
 
+// Botón inalámbrico de 433 MHz. Poner a 1 al montar el receptor RXB6
+#define HAY_TIMBRE_433          0
+#define PIN_RF                  D5      // salida DATA del receptor, alimentado a 3,3 V
+#define RF_SEPARACION_US        3000    // un silencio así separa dos tramas
+#define RF_RUIDO_US             80      // los pulsos más cortos son ruido
+#define RF_REPETICIONES         3       // veces seguidas que debe llegar el mismo código
+#define RF_REPETICION_MS        300     // separación máxima entre ellas
+#define RF_FIN_LLAMADA_MS       1000    // sin señal este tiempo, lo siguiente es otra llamada
+#define RF_APRENDER_MS          20000
+
 // ---------- Cocina (D1 Mini) ----------
 #define PIN_LLAMA               D5      // salida DO del módulo
 #define PIN_GAS                 D6      // salida DO del módulo, con divisor 22k/39k
@@ -37,7 +47,7 @@
 #define GAS_CALENTAMIENTO_MS    (15UL * 60 * 1000)
 
 // ---------- Avisador (ESP32-WROOM-32D de 38 pines) ----------
-#define PIN_VISTO               25      // botón de la lámpara, a GND
+#define PIN_APAGAR              25      // botón de la lámpara, a GND
 #define PIN_VIBRACION           26      // entrada IN del módulo de vibración
 #define PIN_ANILLO              27      // entrada DI del anillo CJMCU-2812
 #define PIN_ZUMBADOR            32      // entrada del módulo de zumbador pasivo
@@ -74,7 +84,7 @@
 
 // ---------- Alertas ----------
 #define DURACION_LLAMADA_MS     15000
-#define REPETIR_AVISO_MS        (5UL * 60 * 1000)   // peligro confirmado que sigue activo
+#define REPETIR_AVISO_MS        (5UL * 60 * 1000)   // alarma apagada, pero el peligro sigue
 #define NODO_PERDIDO_MS         35000               // tres latidos y un margen
 
 // ---------- Wi-Fi y Telegram ----------

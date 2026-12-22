@@ -41,13 +41,13 @@ static void dibujar(const aviso_t *aviso)
         centrar(38, "Sin alertas");
     } else {
         const dibujo_t *d = &DIBUJOS[aviso->alerta];
-        bool vista = aviso->modo == AVISO_FIJO;
+        bool apagada = aviso->modo == AVISO_FIJO;
         pantalla.setContrast(255);
         pantalla.setFont(u8g2_font_open_iconic_all_4x_t);
-        pantalla.drawGlyph(vista ? 0 : (ANCHO - ICONO) / 2, ICONO, d->icono);
-        if (vista) {
+        pantalla.drawGlyph(apagada ? 0 : (ANCHO - ICONO) / 2, ICONO, d->icono);
+        if (apagada) {
             pantalla.setFont(u8g2_font_helvR12_tf);
-            pantalla.drawUTF8(ICONO + 8, 22, "Visto");
+            pantalla.drawUTF8(ICONO + 4, 22, "Sigue activa");
         }
         pantalla.setFont(u8g2_font_helvB24_tf);
         if (pantalla.getUTF8Width(d->texto) > ANCHO) pantalla.setFont(u8g2_font_helvB14_tf);

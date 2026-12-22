@@ -7,6 +7,7 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 | Pieza | Cantidad | Precio | Dónde |
 |---|---|---|---|
 | Pulsador: uno para la lámpara y otro para la puerta | 2 | < 1 € | Laboratorio |
+| Receptor **RXB6** de 433 MHz, para el botón inalámbrico de la puerta | 1 | 2-5 € | Compra |
 | LED y resistencia de 330 Ω, para la puerta | 1 | < 1 € | Laboratorio |
 | Módulo de llama con salida digital DO | 1 | 3 €* | Laboratorio o compra |
 | Sensor de agua analógico | 1 | 4 €* | Laboratorio o compra |
@@ -15,7 +16,7 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 | Cables Dupont hembra-hembra, 40 | 1 | 3-4 € | Compra |
 | Cargadores USB de 5 V y 1 A o más | 3 | 0 € | Sirven los de móvil |
 
-Total aproximado comprándolo todo: 13-20 €.
+Total aproximado comprándolo todo: 15-25 €.
 
 Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), una pantalla pequeña (falta el modelo) y un relé de 5 V, que [no hace falta](montaje.md#relé).
 
@@ -31,6 +32,7 @@ Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo),
 ## Al elegir
 
 - El módulo de llama debe tener pin **DO** y funcionar a **3,3 V**.
+- El receptor de 433 MHz debe ser superheterodino, como el RXB6. Evita el verde barato (XY-MK-5V o MX-RM-5V): necesita 5 V y recibe peor. No hace falta el emisor.
 - El zumbador debe ser **pasivo**, para poder tocar melodías. Evita los de «low level trigger». Un zumbador pequeño puede quedarse corto en otra habitación: hay que probar el volumen en casa.
 - El sensor de agua tipo peine se corroe si está siempre alimentado. Para el prototipo sirve.
 - El módulo de gas necesita 5 V, de 10 a 15 minutos de calentamiento en cada encendido y al menos 48 horas de rodaje la primera vez.

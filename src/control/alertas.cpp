@@ -13,7 +13,7 @@ typedef struct {
 
 typedef struct {
     bool     activa;      // la causa sigue presente
-    bool     pendiente;   // nadie la ha confirmado
+    bool     pendiente;   // nadie la ha apagado
     uint32_t desde;       // cuándo saltó o cuándo se confirmó
 } estado_alerta_t;
 
@@ -100,15 +100,15 @@ void alertas_update(uint32_t ahora)
         if (ES_LLAMADA(a) && ahora - alertas[a].desde > DURACION_LLAMADA_MS) alertas[a].pendiente = false;
     }
 
-    // Un peligro confirmado que sigue activo vuelve a avisar pasado un tiempo
+    // Un peligro apagado que sigue activo vuelve a avisar pasado un tiempo
     for (int a = ALERTA_AGUA; a <= ALERTA_FUEGO; a++) {
         const estado_alerta_t *e = &alertas[a];
         if (e->activa && !e->pendiente && ahora - e->desde > REPETIR_AVISO_MS) saltar((alerta_t)a, ahora);
     }
 }
 
-// Solo se confirma la que se está mostrando: si hay más, aparece la siguiente
-void alertas_confirmar(uint32_t ahora)
+// Solo se apaga la que se está mostrando: si hay más, aparece la siguiente
+void alertas_apagar(uint32_t ahora)
 {
     aviso_t aviso = alertas_aviso();
     if (aviso.modo != AVISO_PARPADEO) return;

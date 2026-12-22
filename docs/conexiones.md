@@ -11,7 +11,22 @@ Desconecta el USB antes de cambiar cables. **No conectes nada del timbre ni del 
 | LED de llamada, patilla larga, con una resistencia de 330 Ω | D1 |
 | LED de llamada, patilla corta | G (GND) |
 
-La placa va dentro de casa y solo el pulsador y el LED salen a la puerta. Si con un cable de varios metros llama solo, añade una resistencia de 4,7 kΩ entre D2 y 3V3. El LED es opcional.
+### Botón inalámbrico de la puerta
+
+Receptor **RXB6** de 433 MHz, para usar el botón que ya hay en la puerta. No se toca nada del timbre: solo se escucha su señal.
+
+| Patilla del RXB6 | Pin de la D1 Mini |
+|---|---|
+| VCC | **3V3**, no 5V |
+| GND | G |
+| DATA | D5 |
+| ANT | Un cable rígido de 17,3 cm, recto |
+
+El RXB6 funciona de 3 a 5,5 V y su salida llega hasta su tensión de alimentación. Con 5 V podría dañar la D1 Mini. Guíate por las letras de la placa: el orden de las patillas cambia según el fabricante.
+
+### Pulsador con cable
+
+Es la alternativa si el botón inalámbrico no se puede leer. La placa va dentro de casa y solo el pulsador y el LED salen a la puerta. Si con un cable de varios metros llama solo, añade una resistencia de 4,7 kΩ entre D2 y 3V3. El LED es opcional.
 
 ## Cocina (D1 Mini)
 
@@ -31,7 +46,7 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 
 | Componente | Pin | Alimentación |
 |---|---|---|
-| Botón «Visto» | P25 y GND | no lleva |
+| Botón «Apagar alarma» | P25 y GND | no lleva |
 | Módulo de vibración, IN | P26 | según el módulo |
 | Anillo LED, DI | P27 | 5V y GND |
 | Zumbador pasivo, entrada | P32 | según el módulo |

@@ -27,8 +27,8 @@ typedef enum {
 
 typedef enum {
     AVISO_REPOSO,
-    AVISO_FIJO,       // alguien la ha visto, pero la causa sigue
-    AVISO_PARPADEO    // nadie ha pulsado "Visto" todavía
+    AVISO_FIJO,       // alarma apagada, pero la causa sigue
+    AVISO_PARPADEO    // nadie ha pulsado "Apagar alarma" todavía
 } modo_aviso_t;
 
 typedef struct {

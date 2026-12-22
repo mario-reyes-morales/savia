@@ -26,7 +26,7 @@ static void leer_consola(uint32_t ahora)
 {
     while (Serial.available()) {
         char c = Serial.read();
-        if (c == 'r') alertas_confirmar(ahora);
+        if (c == 'r') alertas_apagar(ahora);
         if (c == 'w') portal_abrir();
     }
 }
@@ -38,14 +38,14 @@ static void escribir_aviso(const aviso_t *aviso)
     anterior = *aviso;
 
     if (aviso->modo == AVISO_REPOSO) Serial.println("Sin alertas");
-    else if (aviso->modo == AVISO_FIJO) Serial.printf("%s (vista, sigue activa)\n", alertas_nombre(aviso->alerta));
+    else if (aviso->modo == AVISO_FIJO) Serial.printf("%s (apagada, sigue activa)\n", alertas_nombre(aviso->alerta));
     else Serial.println(alertas_nombre(aviso->alerta));
 
     if (alertas_nodo_perdido(NODO_PASILLO)) Serial.println("  sin noticias del pasillo");
     if (alertas_nodo_perdido(NODO_COCINA)) Serial.println("  sin noticias de la cocina");
 }
 
-// Mantener pulsado "Visto" al encender abre el portal de configuración
+// Mantener pulsado "Apagar alarma" al encender abre el portal de configuración
 static bool piden_portal(void)
 {
     uint32_t inicio = millis();
@@ -59,11 +59,11 @@ static bool piden_portal(void)
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("\nSAVIA, avisador. r: confirmar alerta, w: abrir el portal Wi-Fi");
+    Serial.println("\nSAVIA, avisador. r: apagar alarma, w: abrir el portal Wi-Fi");
     alertas_init();
     avisos_init();
     pantalla_init();
-    pulsador_init(PIN_VISTO);
+    pulsador_init(PIN_APAGAR);
     if (!radio_init(CANAL_INICIAL)) {
         Serial.println("ERROR: no arranca ESP-NOW. Reinicio en 3 s");
         delay(3000);
@@ -84,7 +84,7 @@ void loop()
     uint32_t ahora = millis();
     recibir_mensajes(ahora);
     leer_consola(ahora);
-    if (pulsador_pulsado(ahora)) alertas_confirmar(ahora);
+    if (pulsador_pulsado(ahora)) alertas_apagar(ahora);
     alertas_update(ahora);
 
     aviso_t aviso = alertas_aviso();

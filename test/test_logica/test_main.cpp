@@ -3,6 +3,7 @@
 #include <random>
 #include <vector>
 #include "alertas.h"
+#include "codigo433.h"
 #include "config.h"
 #include "enlace.h"
 #include "filtro.h"
@@ -240,7 +241,7 @@ static void test_timbre_tras_confirmar_vuelve_a_avisar()
     empezar(NODO_PASILLO);
     enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(100);
-    alertas_confirmar(t);
+    alertas_apagar(t);
     COMPROBAR_REPOSO();
     enlace_llamada(ALERTA_TIMBRE, t);
     avanzar(100);
@@ -256,7 +257,7 @@ static void test_fuego_exige_confirmacion()
     avanzar(60000);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
     TEST_ASSERT_EQUAL(1, saltos[ALERTA_FUEGO]);
-    alertas_confirmar(t);
+    alertas_apagar(t);
     COMPROBAR_REPOSO();
 }
 
@@ -265,7 +266,7 @@ static void test_fuego_confirmado_sigue_visible_y_repite()
     empezar(NODO_COCINA);
     enlace_estado(ALERTA_FUEGO, true, t);
     avanzar(500);
-    alertas_confirmar(t);
+    alertas_apagar(t);
     avanzar(1000);
     COMPROBAR_AVISO(AVISO_FIJO, ALERTA_FUEGO);
     avanzar(REPETIR_AVISO_MS);
@@ -298,7 +299,7 @@ static void test_prioridad()
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
     enlace_estado(ALERTA_FUEGO, false, t);
     avanzar(500);
-    alertas_confirmar(t);
+    alertas_apagar(t);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_AGUA);
 }
 
@@ -311,9 +312,9 @@ static void test_confirmar_no_oculta_otra_alerta()
     enlace_estado(ALERTA_AGUA, false, t);
     avanzar(500);
     // El agua ya ha cesado y nadie la ha visto: tiene que mostrarse después del fuego
-    alertas_confirmar(t);
+    alertas_apagar(t);
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_AGUA);
-    alertas_confirmar(t);
+    alertas_apagar(t);
     COMPROBAR_AVISO(AVISO_FIJO, ALERTA_FUEGO);
 }
 
@@ -389,6 +390,79 @@ static void test_melodia_se_repite()
     TEST_ASSERT_EQUAL(520, melodias_tono(ALERTA_FUEGO, 4000));
 }
 
+// ---------- Timbre de 433 MHz ----------
+
+static int reconocidos;
+static codigo_t reconocido;
+
+static void pulso(int us, bool nivel)
+{
+    codigo_t c;
+    if (!codigo433_pulso(PULSO(us, nivel), t, &c)) return;
+    reconocidos++;
+    reconocido = c;
+}
+
+// Trama de 24 bits con pulsos de 1 y 3 partes, y un 15 % de error en cada duración
+static void trama(uint32_t bits, int separacion = 10000)
+{
+    std::uniform_real_distribution<> error(0.85, 1.15);
+    for (int i = 23; i >= 0; i--) {
+        bool uno = bits >> i & 1;
+        pulso((int)((uno ? 1050 : 350) * error(azar)) - 60, true);    // el receptor acorta
+        pulso((int)((uno ? 350 : 1050) * error(azar)) + 60, false);   // y alarga
+        t++;
+    }
+    pulso(350, true);
+    pulso(separacion, false);
+    t += 10;
+}
+
+static void empezar433()
+{
+    azar.seed(1234);
+    t = 0;
+    reconocidos = 0;
+    codigo433_init();
+    pulso(10000, false);
+}
+
+static void test_433_reconoce_el_mismo_boton()
+{
+    empezar433();
+    trama(0xA53C71);
+    trama(0xA53C71);
+    TEST_ASSERT_EQUAL(0, reconocidos);
+    trama(0xA53C71);
+    TEST_ASSERT_EQUAL(1, reconocidos);
+    codigo_t primero = reconocido;
+    t += 60000;
+    for (int i = 0; i < 20; i++) trama(0xA53C71);
+    TEST_ASSERT_GREATER_THAN(10, reconocidos);
+    TEST_ASSERT_TRUE(codigo433_iguales(&primero, &reconocido));
+}
+
+static void test_433_distingue_otro_boton()
+{
+    empezar433();
+    for (int i = 0; i < 3; i++) trama(0xA53C71);
+    codigo_t uno = reconocido;
+    for (int i = 0; i < 3; i++) trama(0xA53C73);
+    TEST_ASSERT_EQUAL(2, reconocidos);
+    TEST_ASSERT_FALSE(codigo433_iguales(&uno, &reconocido));
+}
+
+static void test_433_ignora_el_ruido()
+{
+    empezar433();
+    std::uniform_int_distribution<> us(20, 4000);
+    for (int i = 0; i < 500000; i++) {
+        pulso(us(azar), i % 2);
+        if (i % 2 == 0) t++;
+    }
+    TEST_ASSERT_EQUAL(0, reconocidos);
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -415,5 +489,8 @@ int main()
     RUN_TEST(test_desbordamiento_de_millis);
     RUN_TEST(test_cada_alerta_suena_distinta);
     RUN_TEST(test_melodia_se_repite);
+    RUN_TEST(test_433_reconoce_el_mismo_boton);
+    RUN_TEST(test_433_distingue_otro_boton);
+    RUN_TEST(test_433_ignora_el_ruido);
     return UNITY_END();
 }

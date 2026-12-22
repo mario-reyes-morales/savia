@@ -8,8 +8,8 @@ void alertas_init(void);
 // Procesa un mensaje de un nodo. true si hay que responder con "ack"
 bool alertas_recibir(const mensaje_t *m, uint32_t ahora, mensaje_t *ack);
 void alertas_update(uint32_t ahora);
-// Botón "Visto": confirma la alerta que se está mostrando
-void alertas_confirmar(uint32_t ahora);
+// Botón "Apagar alarma": apaga la que se está mostrando
+void alertas_apagar(uint32_t ahora);
 aviso_t alertas_aviso(void);
 // Máscara de las alertas que han saltado desde la última llamada
 uint8_t alertas_nuevas(void);

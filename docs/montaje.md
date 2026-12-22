@@ -35,7 +35,7 @@ Si no llega: acerca las placas a un metro, reinicia las dos con su botón y comp
 
 Añade una pieza cada vez. Para provocar una alerta, escribe `t` en el pasillo.
 
-1. **Botón «Visto»** entre P25 y GND. Al pulsarlo se quita el timbre.
+1. **Botón «Apagar alarma»** entre P25 y GND. Al pulsarlo se quita el timbre.
 2. **Anillo LED.** Al encender hace rojo, verde y azul, y el timbre se ve blanco.
    - No se enciende: revisa que el cable de datos esté en DI y no en DO.
    - Colores cambiados: cambia `NEO_GRB` por `NEO_RGB` en `src/actuadores/avisos.cpp`.
@@ -46,7 +46,24 @@ Añade una pieza cada vez. Para provocar una alerta, escribe `t` en el pasillo.
 
 ## 4. Montar el pasillo
 
-Es el timbre de la casa.
+Es el timbre de la casa. Empieza por el botón inalámbrico y, si no se puede leer, usa el pulsador.
+
+### Botón inalámbrico de 433 MHz
+
+1. Conecta el receptor RXB6 como dice [conexiones](conexiones.md#botón-inalámbrico-de-la-puerta), alimentado a **3V3**.
+2. Pon `HAY_TIMBRE_433` a `1` en `src/config.h` y vuelve a cargar el pasillo.
+3. Abre su monitor, escribe `c` y llama al timbre, con el botón a unos metros.
+4. Si sale `aprendido`, ya está: queda guardado aunque se desenchufe. Llama otra vez y la lámpara debe avisar.
+5. Llama 20 veces desde la puerta y apunta cuántas avisa.
+
+| Si pasa esto | Prueba |
+|---|---|
+| `no se ha repetido ningun codigo` | Repite más cerca, y mantén pulsado el botón. Copia la línea `RF,...`: sirve para ajustar el programa |
+| `RF,0`, sin ninguna trama | Revisa DATA, la alimentación y la antena. Si todo está bien, puede que el botón no use OOK |
+| Aprende, pero luego no avisa siempre | Acerca el nodo a la puerta. Si no basta, baja `RF_REPETICIONES` a 2 |
+| Avisa sin que llame nadie | Vuelve a aprenderlo: pudo guardar otro mando cercano |
+
+### Pulsador con cable
 
 1. **Pulsador** entre D2 y G. Al pulsarlo debe pasar lo mismo que con la `t`.
 2. **LED de llamada** en D1, con su resistencia. Al llamar parpadea y enseguida queda fijo 3 s. Suele ser tan rápido que el parpadeo no se ve.
@@ -56,7 +73,7 @@ Es el timbre de la casa.
 ## 5. Montar la cocina
 
 1. Carga el programa: `pio run -e cocina -t upload --upload-port COM5`.
-2. Sin sensores, prueba con `f`, `a` y `g` en su monitor. Cada tecla pone la alerta, y otra vez la misma tecla la quita. Después hay que confirmarla en el avisador.
+2. Sin sensores, prueba con `f`, `a` y `g` en su monitor. Cada tecla pone la alerta, y otra vez la misma tecla la quita. Después hay que apagarla en el avisador.
 3. Conecta un sensor, pon su línea a `1` en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA` o `HAY_GAS`) y vuelve a cargar.
 4. Escribe `l` para ver las lecturas.
 
