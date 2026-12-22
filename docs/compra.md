@@ -22,7 +22,7 @@ Ya disponible: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo).
 | Pieza | Precio | Nota |
 |---|---|---|
 | Módulo de gas | 3-6 € | MQ-4 si en casa hay gas natural; MQ-2 si hay butano o propano |
-| Resistencias de 10 kΩ y 22 kΩ | < 1 € | Para el divisor del sensor de gas. Laboratorio |
+| Resistencias de 22 kΩ y 39 kΩ | < 1 € | Para el divisor del sensor de gas. Laboratorio |
 | Caja difusora impresa en 3D | por ver | Cuando estén decididos el anillo y el montaje |
 
 ## Al elegir

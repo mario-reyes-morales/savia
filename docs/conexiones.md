@@ -19,7 +19,7 @@ Desconecta el USB antes de cambiar cables. **No conectes nada del timbre ni del 
 
 La D1 Mini solo tiene una entrada analógica. Se reserva para el agua, y llama y gas usan su salida digital.
 
-El módulo de gas trabaja a 5 V y su salida también puede dar 5 V, demasiado para la D1 Mini. Divisor: DO → 10 kΩ → D6, y D6 → 22 kΩ → GND. Mide con el polímetro que D6 no pase de 3,3 V antes de conectarlo.
+El módulo de gas trabaja a 5 V y su salida también puede dar 5 V, demasiado para la D1 Mini. Divisor: DO → 22 kΩ → D6, y D6 → 39 kΩ → GND. Con 5 V en DO deja 3,2 V en D6. Si el cable de DO se suelta, el nodo avisa de gas: es a propósito, para que el fallo se note. Mide con el polímetro que D6 no pase de 3,3 V antes de conectarlo.
 
 Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HAY_GAS`). Ponlos a `1` según los montes.
 

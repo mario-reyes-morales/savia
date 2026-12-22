@@ -8,7 +8,8 @@ static bool caliente = false;
 
 void sensor_gas_init(void)
 {
-    if (HAY_GAS) pinMode(PIN_GAS, INPUT_PULLUP);
+    // Sin pull-up: con el divisor, el nivel bajo no llegaría a bajar lo suficiente
+    if (HAY_GAS) pinMode(PIN_GAS, INPUT);
 }
 
 bool sensor_gas_activo(uint32_t ahora)

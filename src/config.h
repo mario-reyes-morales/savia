@@ -8,7 +8,7 @@
 
 // ---------- Cocina (D1 Mini) ----------
 #define PIN_LLAMA               D5      // salida DO del módulo
-#define PIN_GAS                 D6      // salida DO del módulo, con divisor de 5 V a 3,3 V
+#define PIN_GAS                 D6      // salida DO del módulo, con divisor 22k/39k
 #define PIN_AGUA                A0      // única entrada analógica de la placa
 
 // Poner a 1 según se vayan montando. A 0 el sensor se ignora
