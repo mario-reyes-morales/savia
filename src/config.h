@@ -1,0 +1,80 @@
+#pragma once
+
+// Pines, tiempos y umbrales de los tres nodos. Es el único archivo que hay que tocar
+// al cambiar el montaje. Las conexiones están explicadas en docs/conexiones.md
+
+// ---------- Pasillo (D1 Mini) ----------
+#define PIN_TIMBRE              D2      // pulsador a GND
+
+// ---------- Cocina (D1 Mini) ----------
+#define PIN_LLAMA               D5      // salida DO del módulo
+#define PIN_GAS                 D6      // salida DO del módulo, con divisor de 5 V a 3,3 V
+#define PIN_AGUA                A0      // única entrada analógica de la placa
+
+// Poner a 1 según se vayan montando. A 0 el sensor se ignora
+#define HAY_LLAMA               0
+#define HAY_AGUA                0
+#define HAY_GAS                 0
+
+// Nivel de la salida DO al detectar. Depende del módulo: comprobarlo con su LED
+#define LLAMA_NIVEL_ON          0
+#define GAS_NIVEL_ON            0
+
+// Agua, en tantos por mil del ADC. Provisionales: calibrar con el sensor real
+#define AGUA_ENCIENDE           400
+#define AGUA_APAGA              250
+#define AGUA_PERIODO_MS         200     // leer el ADC sin pausa molesta a la radio
+#define ADC_MAXIMO              1023
+
+// Tiempo que debe mantenerse una lectura para darla por buena
+#define PULSADOR_ESTABLE_MS     30
+#define LLAMA_ESTABLE_MS        300
+#define AGUA_ESTABLE_MS         500
+#define GAS_ESTABLE_MS          1000
+// Los sensores MQ tardan de 10 a 15 minutos en dar lecturas fiables
+#define GAS_CALENTAMIENTO_MS    (15UL * 60 * 1000)
+
+// ---------- Avisador (ESP32-WROOM-32D de 38 pines) ----------
+#define PIN_ENTERADO            25      // pulsador a GND
+#define PIN_VIBRACION           26      // entrada IN del módulo de vibración
+#define PIN_ANILLO              27      // entrada DI del anillo CJMCU-2812
+#define ANILLO_NUM_LEDS         12
+#define ANILLO_BRILLO           60      // de 0 a 255; limita el consumo por USB
+
+// ---------- LED de la placa ----------
+#if defined(ESP8266)
+#define PIN_LED                 2
+#define LED_NIVEL_ON            0
+#else
+#define PIN_LED                 2       // algunas ESP32 de 38 pines no lo llevan
+#define LED_NIVEL_ON            1
+#endif
+
+// ---------- Radio ----------
+#define CANAL_INICIAL           1
+#define NUM_CANALES             13
+#define ESPERA_ACK_MS           80
+#define LATIDO_MS               10000
+#define INTENTOS_POR_CANAL      4       // fallos seguidos antes de buscar al avisador
+#define INTENTOS_BUSCANDO       2       // intentos en cada canal durante la búsqueda
+#define CADUCIDAD_TIMBRE_MS     30000   // un timbre más viejo ya no se entrega
+
+// ---------- Alertas ----------
+#define DURACION_TIMBRE_MS      15000
+#define REPETIR_AVISO_MS        (5UL * 60 * 1000)   // peligro confirmado que sigue activo
+#define NODO_PERDIDO_MS         35000               // tres latidos y un margen
+
+// ---------- Wi-Fi y Telegram ----------
+// Los datos de la red y del bot no van aquí: se guardan en la placa desde el portal
+#define AP_SSID                 "Avisador-TFG"
+#define AP_CLAVE                "avisador"          // solo para el portal de configuración
+#define PORTAL_PULSACION_MS     3000
+#define WIFI_INTENTO_MS         15000
+#define WIFI_REINTENTO_MS       (2UL * 60 * 1000)
+#define TELEGRAM_REINTENTO_MS   5000
+#define TELEGRAM_CADUCA_MS      (10UL * 60 * 1000)
+#define TELEGRAM_CADUCA_TIMBRE_MS 60000
+
+// ---------- Prueba de enlace (comando "p" del pasillo) ----------
+#define PRUEBA_NUM_ENVIOS       100
+#define PRUEBA_PAUSA_MS         1000

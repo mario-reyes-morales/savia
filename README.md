@@ -14,9 +14,9 @@ Los nodos hablan entre sí por ESP-NOW, sin router ni servidor.
 
 ## Estado
 
+- El código de los tres nodos está completo y compila para sus placas. **Todavía no se ha probado en placas reales.**
 - La lógica (reintentos, repetidos, prioridades, nodos caídos) tiene pruebas automáticas que se ejecutan en el ordenador.
-- El firmware compila para las dos placas. **Todavía no se ha probado en placas reales.**
-- Falta calibrar los sensores, fijar los umbrales y enviar avisos al móvil.
+- Falta calibrar los sensores y medir la latencia y la fiabilidad.
 
 ## Primera prueba, sin sensores
 
@@ -27,23 +27,39 @@ Bastan la ESP32 y una D1 Mini conectadas por USB.
 3. Carga cada programa, cambiando el puerto por el tuyo:
 
    ```
-   pio run -e avisador_esp32 -t upload --upload-port COM3
-   pio run -e pasillo_d1mini -t upload --upload-port COM4
+   pio run -e avisador -t upload --upload-port COM3
+   pio run -e pasillo -t upload --upload-port COM4
    ```
 
 4. Abre un monitor por placa, en dos terminales:
 
    ```
-   pio device monitor -p COM3
-   pio device monitor -p COM4
+   pio device monitor -e avisador -p COM3
+   pio device monitor -e pasillo -p COM4
    ```
 
-5. Escribe `t` en el del pasillo. El avisador debe mostrar `TIMBRE` y el pasillo una línea `ACK` con la latencia.
+5. Escribe `t` en el del pasillo. El avisador debe mostrar `TIMBRE` y el pasillo una línea `RES,evento` con la latencia.
 6. Escribe `r` en el del avisador para confirmar la alerta.
 
-La cocina se prueba igual con `cocina_d1mini`: `f`, `a` y `g` simulan fuego, agua y gas.
-
 Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida.
+
+## Comandos del monitor serie
+
+| Nodo | Tecla | Qué hace |
+|---|---|---|
+| Pasillo | `t` | Simula el timbre |
+| Pasillo | `p` | Empieza o detiene la [prueba de enlace](docs/protocolo.md#prueba-de-enlace) |
+| Cocina | `f`, `a`, `g` | Pone o quita fuego, agua o gas simulados |
+| Avisador | `r` | Confirma la alerta, como el botón «enterado» |
+| Avisador | `w` | Abre el portal de configuración |
+
+## Avisos al móvil
+
+1. En Telegram, crea un bot con [@BotFather](https://t.me/BotFather) y copia su token. Escríbele un mensaje cualquiera al bot.
+2. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` en el navegador y copia el número `id` que aparece dentro de `chat`.
+3. Enciende el avisador con el botón «enterado» pulsado durante 3 segundos, o escribe `w`.
+4. Conecta el móvil a la red `Avisador-TFG`, con clave `avisador`, y abre `http://192.168.4.1`.
+5. Rellena los datos y guarda. Se quedan en la placa, nunca en el código.
 
 ## Pruebas automáticas
 
@@ -55,8 +71,9 @@ En Windows hace falta tener `gcc` instalado.
 
 ## Carpetas
 
-- `src/`: programa de cada nodo
-- `include/config.h`: pines, sensores conectados y umbrales
-- `lib/nucleo/`: lógica sin dependencias de la placa
-- `lib/radio/`: ESP-NOW para ESP32 y ESP8266
+- `src/nodos/`: programa principal de cada placa
+- `src/config.h`: pines, sensores conectados, tiempos y umbrales
+- `src/radio/`, `sensores/`, `control/`, `actuadores/`, `red/`: módulos
+- `test/`: pruebas de la lógica
+- `herramientas/`: resumen de las pruebas de enlace
 - `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)

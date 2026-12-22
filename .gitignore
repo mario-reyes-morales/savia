@@ -1,3 +1,4 @@
 .pio/
 .vscode/
-include/secretos.h
+__pycache__/
+platformio-device-monitor-*.log

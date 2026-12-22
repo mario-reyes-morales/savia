@@ -10,18 +10,46 @@ flowchart LR
   A -. ACK .-> C
   A --> L[Anillo LED y vibración]
   B[Botón enterado] --> A
-  A -. fase 4 .-> M[Aviso al móvil]
+  A -. Wi-Fi .-> M[Telegram en el móvil]
 ```
 
 ## Decisiones
 
 | Decisión | Motivo |
 |---|---|
-| ESP32 en el avisador | Es el nodo con más trabajo: luz, vibración y, más adelante, Wi-Fi y avisos al móvil. |
+| ESP32 en el avisador | Es el nodo con más trabajo: luz, vibración, Wi-Fi y avisos al móvil. |
 | D1 Mini en los sensores | Son pequeñas, ya las tenemos y sobran dos de repuesto. |
 | ESP-NOW | Las alertas dentro de casa funcionan aunque se caigan el router o Internet. |
 | Confirmación propia (ACK) | Que ESP-NOW entregue un mensaje a la radio no garantiza que el programa lo procese. |
 | Lógica separada de la placa | Se prueba en el ordenador, con pérdidas simuladas, sin montar nada. |
+
+## Módulos
+
+Cada módulo es un par `.h` y `.cpp` con funciones que empiezan por su nombre: `xxx_init()` al arrancar y `xxx_update()` o similar en cada vuelta de `loop()`.
+
+| Carpeta | Módulo | Función |
+|---|---|---|
+| `src/` | `config.h`, `tipos.h` | Pines, tiempos, umbrales y tipos comunes |
+| `nodos/` | `pasillo`, `cocina`, `avisador` | Programa principal de cada placa |
+| | `nodo_sensor` | Lo que comparten pasillo y cocina |
+| `radio/` | `protocolo` | Convierte un mensaje en 16 bytes y al revés |
+| | `radio` | ESP-NOW en ESP32 y ESP8266 |
+| | `enlace` | ACK, reintentos y búsqueda de canal |
+| `sensores/` | `sensor_llama`, `sensor_agua`, `sensor_gas` | Un módulo por sensor |
+| | `pulsador`, `filtro` | Botón y filtros contra rebotes y ruido |
+| `control/` | `alertas` | Prioridades, confirmación y nodos perdidos |
+| `actuadores/` | `avisos` | Anillo LED y vibración |
+| `red/` | `ajustes`, `portal`, `wifi_manager`, `telegram` | Configuración, Wi-Fi y avisos al móvil |
+
+`protocolo`, `enlace`, `filtro` y `alertas` no dependen de la placa: por eso se pueden probar en el ordenador.
+
+## Wi-Fi y móvil
+
+Es opcional. Sin Wi-Fi, las alertas dentro de casa funcionan igual.
+
+La ESP32 usa la misma radio para el Wi-Fi y para ESP-NOW, así que ambos comparten canal. Al conectarse adopta el del router y los nodos la encuentran solos. Mientras busca una red caída deja de oír a los nodos, y por eso cada intento dura 15 s como máximo y se repite cada 2 minutos. Un aviso que llegue en ese momento se retrasa, pero no se pierde: el nodo lo repite.
+
+Los mensajes de Telegram salen desde una tarea aparte. Primero va la alerta más importante. Si no hay conexión se reintenta durante 10 minutos, o 1 minuto si es el timbre.
 
 ## Comportamiento de las alertas
 
@@ -29,18 +57,20 @@ Prioridad, de mayor a menor: fuego, gas, agua, timbre, nodo perdido. Si coincide
 
 - **Timbre:** parpadea en blanco 15 s o hasta confirmarlo.
 - **Fuego, gas y agua:** parpadean hasta confirmarlas, aunque la causa desaparezca, para que no pasen inadvertidas. Si se confirman y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
-- **Nodo perdido:** si un nodo no da señales en 35 s, destello morado corto sin vibración. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que ya han hablado alguna vez, salvo que se indique `NODOS_ESPERADOS`.
+- **Nodo perdido:** si un nodo no da señales en 35 s, destello morado corto sin vibración. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
 
 Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos por segundo de las WCAG.
 
 ## Fases
 
-1. Pulsador simulado y aviso entre dos placas. Código hecho; falta probarlo en las placas.
-2. Pulsador, anillo LED, vibración y botón de confirmar.
-3. Sensores de la cocina: llama y agua primero, gas después.
-4. Avisos al móvil desde la ESP32.
-5. Medidas de latencia, fiabilidad y recuperación.
-6. Timbre y telefonillo reales, y caja difusora impresa en 3D.
+| Fase | Código | Probado en placas |
+|---|---|---|
+| 1. Timbre simulado entre dos placas | Hecho | No |
+| 2. Pulsador, anillo LED, vibración y botón de confirmar | Hecho | No |
+| 3. Sensores de llama, agua y gas | Hecho, falta calibrar | No |
+| 4. Wi-Fi, portal y Telegram | Hecho | No |
+| 5. Medidas de latencia y fiabilidad | Herramienta hecha | No |
+| 6. Timbre y telefonillo reales | Depende de los aparatos | No |
 
 ## Limitaciones conocidas
 
@@ -48,3 +78,5 @@ Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos p
 - Un sensor de llama con el cable suelto se lee como «sin fuego». El sistema detecta la caída de un nodo, no la de un sensor.
 - Si el avisador se apaga, no hay aviso. Los nodos de sensores solo lo indican apagando su LED.
 - El sensor de llama ve luz infrarroja, así que el sol o una lámpara pueden engañarlo.
+- El token de Telegram y la clave del Wi-Fi se guardan sin cifrar en la memoria de la ESP32. Quien tenga la placa en la mano puede leerlos.
+- La clave del portal es pública, porque está en el código. El portal solo se abre pulsando el botón o desde el monitor serie.

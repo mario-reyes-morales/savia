@@ -1,0 +1,65 @@
+#include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
+#include "avisos.h"
+#include "config.h"
+
+typedef struct {
+    uint8_t  r, g, b;
+    uint16_t encendido_ms;
+    uint16_t apagado_ms;
+    bool     vibrar;
+} patron_t;
+
+// Como mucho 2 destellos por segundo: las WCAG piden no pasar de 3
+static const patron_t PATRONES[NUM_ALERTAS] = {
+    /* NODO_PERDIDO */ { 160,   0, 160, 200, 2800, false },
+    /* TIMBRE       */ { 255, 255, 255, 700,  300, true },
+    /* AGUA         */ {   0,   0, 255, 500,  500, true },
+    /* GAS          */ { 255, 120,   0, 250,  250, true },
+    /* FUEGO        */ { 255,   0,   0, 250,  250, true },
+};
+
+static Adafruit_NeoPixel anillo(ANILLO_NUM_LEDS, PIN_ANILLO, NEO_GRB + NEO_KHZ800);
+static uint32_t color_actual = 0;
+
+// Solo se escribe al cambiar de color, para no ocupar tiempo en cada vuelta
+static void pintar(uint32_t color)
+{
+    if (color == color_actual) return;
+    color_actual = color;
+    anillo.fill(color);
+    anillo.show();
+}
+
+// Rojo, verde y azul al encender: así se ve si el anillo está bien conectado
+static void probar_anillo(void)
+{
+    const uint32_t colores[] = { 0xFF0000, 0x00FF00, 0x0000FF, 0 };
+    for (uint32_t c : colores) {
+        pintar(c);
+        delay(300);
+    }
+}
+
+void avisos_init(void)
+{
+    pinMode(PIN_LED, OUTPUT);
+    pinMode(PIN_VIBRACION, OUTPUT);
+    digitalWrite(PIN_VIBRACION, LOW);
+    anillo.begin();
+    anillo.setBrightness(ANILLO_BRILLO);
+    anillo.show();
+    probar_anillo();
+}
+
+void avisos_mostrar(const aviso_t *aviso, uint32_t ahora)
+{
+    const patron_t *p = &PATRONES[aviso->alerta];
+    bool parpadeo = aviso->modo == AVISO_PARPADEO;
+    bool pulso = ahora % (p->encendido_ms + p->apagado_ms) < p->encendido_ms;
+    bool luz = aviso->modo == AVISO_FIJO || (parpadeo && pulso);
+
+    pintar(luz ? Adafruit_NeoPixel::Color(p->r, p->g, p->b) : 0);
+    digitalWrite(PIN_LED, luz ? LED_NIVEL_ON : !LED_NIVEL_ON);
+    digitalWrite(PIN_VIBRACION, luz && parpadeo && p->vibrar);
+}

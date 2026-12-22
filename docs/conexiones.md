@@ -21,7 +21,7 @@ La D1 Mini solo tiene una entrada analógica. Se reserva para el agua, y llama y
 
 El módulo de gas trabaja a 5 V y su salida también puede dar 5 V, demasiado para la D1 Mini. Divisor: DO → 10 kΩ → D6, y D6 → 22 kΩ → GND. Mide con el polímetro que D6 no pase de 3,3 V antes de conectarlo.
 
-Los sensores están desactivados en `include/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HAY_GAS`). Ponlos a `true` según los montes.
+Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HAY_GAS`). Ponlos a `1` según los montes.
 
 ## Avisador (ESP32 en la placa de expansión)
 
@@ -35,7 +35,7 @@ Los sensores están desactivados en `include/config.h` (`HAY_LLAMA`, `HAY_AGUA`,
 - Un motor suelto no se conecta a un pin: necesita transistor y diodo. Con un módulo que ya los traiga no hace falta nada más.
 - El anillo a 5 V espera una señal algo mayor que los 3,3 V de la ESP32. Suele funcionar con un cable corto. Si parpadea raro, hace falta un adaptador de nivel 74AHCT125.
 - El anillo es un CJMCU-2812 con 6 cables, seguramente tres de entrada y tres de salida para encadenar otro. Solo se usa la entrada. **Guíate por las letras de la placa, no por el color**: DI o IN es la entrada, DO u OUT la salida. Los cables de salida se dejan sin conectar y aislados.
-- El código supone 12 LED. Cámbialo en `NUM_LEDS_ANILLO`, en `platformio.ini`.
+- El código supone 12 LED. Cámbialo en `ANILLO_NUM_LEDS`, en `src/config.h`. Al encender, el anillo hace una prueba en rojo, verde y azul.
 - Puede que la ESP32 no tenga LED de usuario. Hasta montar el anillo, el aviso se ve en el monitor serie.
 
 ## Memoria de las D1 Mini

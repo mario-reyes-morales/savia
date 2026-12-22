@@ -21,7 +21,7 @@ Mensajes de 16 bytes sobre ESP-NOW, con los números en little-endian.
 3. El primer contacto se hace a todos los dispositivos. Con el ACK, el nodo aprende la dirección del avisador y ya le habla directamente. No hay que escribir direcciones MAC en el código.
 4. El avisador descarta los repetidos comparando arranque y secuencia, pero los confirma igualmente.
 
-La búsqueda de canal hará falta en la fase 4: al conectarse al router, la ESP32 tendrá que usar el canal que este le marque.
+La búsqueda hace falta porque la ESP32, al conectarse al Wi-Fi, pasa a usar el canal del router.
 
 ## Recuperación
 
@@ -29,12 +29,20 @@ La búsqueda de canal hará falta en la fase 4: al conectarse al router, la ESP3
 - El campo `activas` viaja siempre. Si el avisador se reinicia durante un fuego, lo recupera con el siguiente mensaje.
 - Un timbre sin entregar caduca a los 30 s, porque avisar tarde confunde.
 
-## Latencia
+## Prueba de enlace
 
-Cada ACK deja en el monitor serie una línea como esta:
+El pasillo y la cocina escriben una línea por cada mensaje resuelto:
 
 ```
-ACK sec=12 latencia_ms=5 intentos=1 canal=1
+RES,tipo,secuencia,entregado,latencia_ms,intentos,canal
 ```
 
-Los valores son un ejemplo de formato. La latencia va desde que se crea el aviso hasta que vuelve su confirmación, medida con el reloj del propio nodo. No incluye los 30 ms del filtro del pulsador.
+La latencia va desde que se crea el aviso hasta que vuelve su confirmación, medida con el reloj del propio nodo. No incluye los 30 ms del filtro del pulsador. `entregado` vale 0 si un timbre caduca sin llegar.
+
+Para hacer una prueba:
+
+1. Abre el monitor guardando la salida: `pio device monitor -e pasillo -p COM4 -f log2file`. Crea un archivo `platformio-device-monitor-….log` en la carpeta.
+2. Escribe `p`. Envía 100 timbres, con al menos un segundo entre ellos. Otra `p` la detiene.
+3. Al terminar: `python herramientas/resumen.py` seguido del nombre de ese archivo.
+
+Muestra la tasa de entrega y la latencia media, mediana, percentil 95 y máxima. El número de envíos y la pausa están en `config.h`.

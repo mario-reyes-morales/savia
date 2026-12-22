@@ -1,0 +1,345 @@
+#include <unity.h>
+#include <deque>
+#include <random>
+#include <vector>
+#include "alertas.h"
+#include "config.h"
+#include "enlace.h"
+#include "filtro.h"
+
+// Una casa simulada: un nodo y el avisador unidos por una radio con retardo y pérdidas
+
+struct paquete_t {
+    uint32_t llega;
+    std::vector<uint8_t> datos;
+};
+
+static uint32_t t;
+static double perdida;
+static bool perder_acks;
+static uint8_t canal_nodo, canal_avisador;
+static std::mt19937 azar;
+static std::deque<paquete_t> ida, vuelta;
+static int saltos[NUM_ALERTAS];    // veces que ha saltado cada alerta
+static int entregados, caducados;
+static resultado_t ultimo;
+
+static bool se_pierde() { return std::uniform_real_distribution<>(0, 1)(azar) < perdida; }
+
+static void enviar(const uint8_t *datos, size_t len)
+{
+    if (canal_nodo == canal_avisador && !se_pierde()) ida.push_back({ t + 2, { datos, datos + len } });
+}
+
+static void buscar_en_canal(uint8_t canal) { canal_nodo = canal; }
+
+static void on_resultado(const resultado_t *r)
+{
+    ultimo = *r;
+    if (r->tipo == MSG_EVENTO) (r->entregado ? entregados : caducados)++;
+}
+
+static void empezar(nodo_t nodo, uint32_t inicio = 0)
+{
+    static const enlace_radio_t radio = { enviar, buscar_en_canal };
+    t = inicio;
+    perdida = 0;
+    perder_acks = false;
+    canal_nodo = canal_avisador = CANAL_INICIAL;
+    azar.seed(1234);
+    ida.clear();
+    vuelta.clear();
+    for (int &s : saltos) s = 0;
+    entregados = caducados = 0;
+    alertas_init();
+    enlace_init(nodo, 77, &radio, on_resultado);
+}
+
+static void avanzar(uint32_t ms)
+{
+    for (uint32_t i = 0; i < ms; i++, t++) {
+        mensaje_t m, ack;
+        while (!ida.empty() && (int32_t)(t - ida.front().llega) >= 0) {
+            TEST_ASSERT_TRUE(protocolo_decodificar(ida.front().datos.data(), ida.front().datos.size(), &m));
+            ida.pop_front();
+            if (!alertas_recibir(&m, t, &ack)) continue;
+            uint8_t datos[TAM_MENSAJE];
+            protocolo_codificar(&ack, datos);
+            if (!perder_acks && !se_pierde()) vuelta.push_back({ t + 2, { datos, datos + TAM_MENSAJE } });
+        }
+        while (!vuelta.empty() && (int32_t)(t - vuelta.front().llega) >= 0) {
+            protocolo_decodificar(vuelta.front().datos.data(), TAM_MENSAJE, &m);
+            vuelta.pop_front();
+            enlace_recibir_ack(&m, t);
+        }
+        enlace_update(t);
+        alertas_update(t);
+        uint8_t nuevas = alertas_nuevas();
+        for (int a = 0; a < NUM_ALERTAS; a++) saltos[a] += (nuevas & MASCARA(a)) != 0;
+    }
+}
+
+#define COMPROBAR_AVISO(modo_, alerta_)                \
+    do {                                               \
+        aviso_t a_ = alertas_aviso();                  \
+        TEST_ASSERT_EQUAL(modo_, a_.modo);             \
+        TEST_ASSERT_EQUAL(alerta_, a_.alerta);         \
+    } while (0)
+#define COMPROBAR_REPOSO() TEST_ASSERT_EQUAL(AVISO_REPOSO, alertas_aviso().modo)
+
+void setUp() {}
+void tearDown() {}
+
+// ---------- Protocolo y filtros ----------
+
+static void test_mensaje_ida_y_vuelta()
+{
+    mensaje_t a = { MSG_EVENTO, NODO_COCINA, ALERTA_FUEGO, true, 0x14, 0xDEADBEEF, 0x01020304 }, b;
+    uint8_t d[TAM_MENSAJE];
+    protocolo_codificar(&a, d);
+    TEST_ASSERT_TRUE(protocolo_decodificar(d, TAM_MENSAJE, &b));
+    TEST_ASSERT_EQUAL(a.tipo, b.tipo);
+    TEST_ASSERT_EQUAL(a.nodo, b.nodo);
+    TEST_ASSERT_EQUAL(a.alerta, b.alerta);
+    TEST_ASSERT_TRUE(b.activa);
+    TEST_ASSERT_EQUAL_HEX8(a.activas, b.activas);
+    TEST_ASSERT_EQUAL_HEX32(a.arranque, b.arranque);
+    TEST_ASSERT_EQUAL_HEX32(a.secuencia, b.secuencia);
+}
+
+static void test_mensaje_invalido()
+{
+    mensaje_t m = { MSG_LATIDO, NODO_PASILLO, ALERTA_TIMBRE, false, 0, 1, 1 };
+    uint8_t d[TAM_MENSAJE];
+    protocolo_codificar(&m, d);
+    TEST_ASSERT_FALSE(protocolo_decodificar(d, TAM_MENSAJE - 1, &m));
+    for (int i = 0; i <= 6; i++) {
+        uint8_t x[TAM_MENSAJE];
+        for (int j = 0; j < TAM_MENSAJE; j++) x[j] = d[j];
+        x[i] = 0xEE;
+        TEST_ASSERT_FALSE(protocolo_decodificar(x, TAM_MENSAJE, &m));
+    }
+}
+
+static void test_filtro_ignora_rebotes()
+{
+    filtro_t f = { 30, false, false, 0 };
+    int cambios = 0;
+    for (uint32_t i = 0; i < 20; i++) cambios += filtro_update(&f, i % 2, i);
+    TEST_ASSERT_EQUAL(0, cambios);
+    for (uint32_t i = 20; i < 100; i++) cambios += filtro_update(&f, true, i);
+    TEST_ASSERT_EQUAL(1, cambios);
+    TEST_ASSERT_TRUE(f.valor);
+}
+
+static void test_histeresis()
+{
+    TEST_ASSERT_FALSE(filtro_histeresis(false, 399, 400, 250));
+    TEST_ASSERT_TRUE(filtro_histeresis(false, 400, 400, 250));
+    TEST_ASSERT_TRUE(filtro_histeresis(true, 300, 400, 250));
+    TEST_ASSERT_FALSE(filtro_histeresis(true, 250, 400, 250));
+}
+
+// ---------- Entrega ----------
+
+static void test_encuentra_el_canal()
+{
+    empezar(NODO_PASILLO);
+    canal_avisador = 11;
+    avanzar(NUM_CANALES * INTENTOS_BUSCANDO * ESPERA_ACK_MS + 100);
+    TEST_ASSERT_TRUE(enlace_conectado());
+    TEST_ASSERT_EQUAL(11, canal_nodo);
+    canal_avisador = 6;    // el router cambia de canal
+    avanzar(15000);
+    TEST_ASSERT_EQUAL(6, canal_nodo);
+}
+
+static void test_con_perdidas_no_falta_ni_se_repite_ninguno()
+{
+    empezar(NODO_PASILLO);
+    perdida = 0.4;
+    for (int i = 0; i < 200; i++) {
+        enlace_timbre(t);
+        avanzar(5000);
+    }
+    avanzar(20000);
+    TEST_ASSERT_EQUAL(200, entregados);
+    TEST_ASSERT_EQUAL(200, saltos[ALERTA_TIMBRE]);
+}
+
+static void test_ack_perdido_no_duplica()
+{
+    empezar(NODO_PASILLO);
+    avanzar(100);
+    perder_acks = true;
+    enlace_timbre(t);
+    avanzar(200);
+    perder_acks = false;
+    avanzar(5000);
+    TEST_ASSERT_EQUAL(1, saltos[ALERTA_TIMBRE]);
+    TEST_ASSERT_EQUAL(1, entregados);
+}
+
+static void test_timbre_viejo_no_se_entrega()
+{
+    empezar(NODO_PASILLO);
+    avanzar(100);
+    perdida = 1;
+    enlace_timbre(t);
+    avanzar(CADUCIDAD_TIMBRE_MS + 1000);
+    perdida = 0;
+    avanzar(5000);
+    TEST_ASSERT_EQUAL(0, saltos[ALERTA_TIMBRE]);
+    TEST_ASSERT_EQUAL(1, caducados);
+    TEST_ASSERT_TRUE(enlace_conectado());
+}
+
+static void test_latencia()
+{
+    empezar(NODO_PASILLO);
+    avanzar(100);
+    TEST_ASSERT_TRUE(enlace_libre());
+    enlace_timbre(t);
+    TEST_ASSERT_FALSE(enlace_libre());
+    avanzar(20);
+    TEST_ASSERT_TRUE(enlace_libre());
+    TEST_ASSERT_EQUAL(4, ultimo.latencia_ms);    // 2 ms de ida y 2 de vuelta
+    TEST_ASSERT_EQUAL(1, ultimo.intentos);
+}
+
+// ---------- Alertas ----------
+
+static void test_timbre_se_apaga_solo()
+{
+    empezar(NODO_PASILLO);
+    enlace_timbre(t);
+    avanzar(20);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
+    avanzar(DURACION_TIMBRE_MS + 10);
+    COMPROBAR_REPOSO();
+}
+
+static void test_fuego_exige_confirmacion()
+{
+    empezar(NODO_COCINA);
+    enlace_estado(ALERTA_FUEGO, true, t);
+    avanzar(500);
+    enlace_estado(ALERTA_FUEGO, false, t);
+    avanzar(60000);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
+    TEST_ASSERT_EQUAL(1, saltos[ALERTA_FUEGO]);
+    alertas_confirmar(t);
+    COMPROBAR_REPOSO();
+}
+
+static void test_fuego_confirmado_sigue_visible_y_repite()
+{
+    empezar(NODO_COCINA);
+    enlace_estado(ALERTA_FUEGO, true, t);
+    avanzar(500);
+    alertas_confirmar(t);
+    avanzar(1000);
+    COMPROBAR_AVISO(AVISO_FIJO, ALERTA_FUEGO);
+    avanzar(REPETIR_AVISO_MS);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
+    TEST_ASSERT_EQUAL(2, saltos[ALERTA_FUEGO]);
+}
+
+static void test_fuego_breve_sin_conexion_tambien_avisa()
+{
+    empezar(NODO_COCINA);
+    avanzar(100);
+    perdida = 1;
+    enlace_estado(ALERTA_FUEGO, true, t);
+    avanzar(1000);
+    enlace_estado(ALERTA_FUEGO, false, t);
+    avanzar(1000);
+    perdida = 0;
+    avanzar(5000);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
+    TEST_ASSERT_EQUAL(1, saltos[ALERTA_FUEGO]);
+}
+
+static void test_prioridad()
+{
+    empezar(NODO_COCINA);
+    enlace_estado(ALERTA_FUEGO, true, t);
+    enlace_estado(ALERTA_AGUA, true, t);
+    enlace_timbre(t);
+    avanzar(500);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
+    enlace_estado(ALERTA_FUEGO, false, t);
+    avanzar(500);
+    alertas_confirmar(t);
+    COMPROBAR_AVISO(AVISO_FIJO, ALERTA_AGUA);
+}
+
+static void test_avisador_reiniciado_recupera_el_fuego()
+{
+    empezar(NODO_COCINA);
+    enlace_estado(ALERTA_FUEGO, true, t);
+    avanzar(1000);
+    alertas_init();
+    avanzar(LATIDO_MS + 100);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_FUEGO);
+}
+
+static void test_nodo_perdido_y_recuperado()
+{
+    empezar(NODO_PASILLO);
+    avanzar(1000);
+    perdida = 1;
+    avanzar(NODO_PERDIDO_MS + 100);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_NODO_PERDIDO);
+    TEST_ASSERT_TRUE(alertas_nodo_perdido(NODO_PASILLO));
+    perdida = 0;
+    avanzar(5000);
+    COMPROBAR_REPOSO();
+}
+
+static void test_nodo_reiniciado_no_se_toma_por_repetido()
+{
+    empezar(NODO_PASILLO);
+    mensaje_t ack;
+    mensaje_t latido = { MSG_LATIDO, NODO_PASILLO, ALERTA_TIMBRE, false, 0, 1, 500 };
+    mensaje_t timbre = { MSG_EVENTO, NODO_PASILLO, ALERTA_TIMBRE, true, 0, 2, 1 };
+    alertas_recibir(&latido, 0, &ack);
+    alertas_recibir(&timbre, 10, &ack);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
+}
+
+static void test_desbordamiento_de_millis()
+{
+    empezar(NODO_PASILLO, 0xFFFFFFFF - 5000);
+    avanzar(4000);
+    enlace_timbre(t);
+    avanzar(3000);
+    TEST_ASSERT_EQUAL(1, saltos[ALERTA_TIMBRE]);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
+    avanzar(60000);
+    COMPROBAR_REPOSO();
+}
+
+int main()
+{
+    UNITY_BEGIN();
+    RUN_TEST(test_mensaje_ida_y_vuelta);
+    RUN_TEST(test_mensaje_invalido);
+    RUN_TEST(test_filtro_ignora_rebotes);
+    RUN_TEST(test_histeresis);
+    RUN_TEST(test_encuentra_el_canal);
+    RUN_TEST(test_con_perdidas_no_falta_ni_se_repite_ninguno);
+    RUN_TEST(test_ack_perdido_no_duplica);
+    RUN_TEST(test_timbre_viejo_no_se_entrega);
+    RUN_TEST(test_latencia);
+    RUN_TEST(test_timbre_se_apaga_solo);
+    RUN_TEST(test_fuego_exige_confirmacion);
+    RUN_TEST(test_fuego_confirmado_sigue_visible_y_repite);
+    RUN_TEST(test_fuego_breve_sin_conexion_tambien_avisa);
+    RUN_TEST(test_prioridad);
+    RUN_TEST(test_avisador_reiniciado_recupera_el_fuego);
+    RUN_TEST(test_nodo_perdido_y_recuperado);
+    RUN_TEST(test_nodo_reiniciado_no_se_toma_por_repetido);
+    RUN_TEST(test_desbordamiento_de_millis);
+    return UNITY_END();
+}
