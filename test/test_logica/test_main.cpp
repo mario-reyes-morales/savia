@@ -20,6 +20,7 @@ static uint32_t t;
 static double perdida;
 static bool perder_acks;
 static uint8_t canal_nodo, canal_avisador;
+static bool sin_router;    // el avisador deja su canal un momento para buscar la red
 static std::mt19937 azar;
 static std::deque<paquete_t> ida, vuelta;
 static int saltos[NUM_ALERTAS];    // veces que ha saltado cada alerta
@@ -28,8 +29,11 @@ static resultado_t ultimo;
 
 static bool se_pierde() { return std::uniform_real_distribution<>(0, 1)(azar) < perdida; }
 
+static bool buscando_red() { return sin_router && t % (WIFI_PAUSA_MS + WIFI_BUSCAR_MS) < WIFI_BUSCAR_MS; }
+
 static void enviar(const uint8_t *datos, size_t len)
 {
+    if (buscando_red()) return;
     if (canal_nodo == canal_avisador && !se_pierde()) ida.push_back({ t + 2, { datos, datos + len } });
 }
 
@@ -47,6 +51,7 @@ static void empezar(nodo_t nodo, uint32_t inicio = 0)
     t = inicio;
     perdida = 0;
     perder_acks = false;
+    sin_router = false;
     canal_nodo = canal_avisador = CANAL_INICIAL;
     azar.seed(1234);
     ida.clear();
@@ -154,6 +159,23 @@ static void test_encuentra_el_canal()
     canal_avisador = 6;    // el router cambia de canal
     avanzar(15000);
     TEST_ASSERT_EQUAL(6, canal_nodo);
+}
+
+static void test_router_caido_no_retrasa_los_avisos()
+{
+    empezar(NODO_PASILLO);
+    avanzar(1000);
+    sin_router = true;
+    uint32_t peor = 0;
+    for (int i = 0; i < 500; i++) {
+        enlace_llamada(ALERTA_TIMBRE, t);
+        avanzar(1500 + i * 7 % 1000);    // cada aviso cae en un momento distinto de la búsqueda
+        TEST_ASSERT_EQUAL(i + 1, entregados);
+        TEST_ASSERT_TRUE(enlace_conectado());
+        if (ultimo.tipo == MSG_EVENTO && ultimo.latencia_ms > peor) peor = ultimo.latencia_ms;
+    }
+    TEST_ASSERT_GREATER_THAN(ESPERA_ACK_MS, peor);    // alguno ha coincidido con la búsqueda
+    TEST_ASSERT_LESS_THAN(300, peor);
 }
 
 static void test_con_perdidas_no_falta_ni_se_repite_ninguno()
@@ -511,6 +533,7 @@ int main()
     RUN_TEST(test_filtro_ignora_rebotes);
     RUN_TEST(test_histeresis);
     RUN_TEST(test_encuentra_el_canal);
+    RUN_TEST(test_router_caido_no_retrasa_los_avisos);
     RUN_TEST(test_con_perdidas_no_falta_ni_se_repite_ninguno);
     RUN_TEST(test_ack_perdido_no_duplica);
     RUN_TEST(test_timbre_viejo_no_se_entrega);

@@ -5,16 +5,19 @@
 
 typedef enum {
     RED_SIN_CONFIGURAR,
+    RED_ESPERANDO,
+    RED_BUSCANDO,
     RED_CONECTANDO,
-    RED_CONECTADA,
-    RED_ESPERANDO
+    RED_CONECTADA
 } estado_red_t;
 
 static estado_red_t estado = RED_SIN_CONFIGURAR;
 static String ssid;
 static String clave;
-static uint8_t canal = CANAL_INICIAL;
+static uint8_t canal = CANAL_INICIAL;       // donde esperan los nodos
+static uint8_t canal_buscado = CANAL_INICIAL;
 static uint32_t t_estado = 0;
+static uint32_t espera = 0;
 
 static void ir_a(estado_red_t nuevo, uint32_t ahora)
 {
@@ -22,20 +25,43 @@ static void ir_a(estado_red_t nuevo, uint32_t ahora)
     t_estado = ahora;
 }
 
-static void conectar(uint32_t ahora)
+static void esperar(uint32_t ms, uint32_t ahora)
 {
-    WiFi.begin(ssid.c_str(), clave.c_str());
+    radio_fijar_canal(canal);
+    espera = ms;
+    ir_a(RED_ESPERANDO, ahora);
+}
+
+// Fuera de su canal, la ESP32 no oye a los nodos. Por eso la red se busca en un solo
+// canal cada vez: es menos de lo que tarda un nodo en rendirse y buscar en otro canal
+static void buscar(uint32_t ahora)
+{
+    WiFi.scanNetworks(true, true, false, WIFI_BUSCAR_MS, canal_buscado, ssid.c_str());
+    canal_buscado = canal_buscado % NUM_CANALES + 1;
+    ir_a(RED_BUSCANDO, ahora);
+}
+
+static void terminar_busqueda(int redes, uint32_t ahora)
+{
+    if (redes <= 0) {
+        WiFi.scanDelete();
+        esperar(WIFI_PAUSA_MS, ahora);
+        return;
+    }
+    // Se adopta el canal del router aunque luego falle la clave: así los siguientes
+    // intentos se hacen en el canal donde ya están los nodos
+    canal = WiFi.channel(0);
+    canal_buscado = canal;
+    WiFi.scanDelete();
+    WiFi.begin(ssid.c_str(), clave.c_str(), canal);
     ir_a(RED_CONECTANDO, ahora);
 }
 
-// Mientras busca la red, la ESP32 salta de canal y no oye a los nodos. Por eso cada
-// intento es corto y, si falla, se vuelve al último canal bueno hasta el siguiente
-static void esperar(const char *motivo, uint32_t ahora)
+static void desconectar(const char *motivo, uint32_t ms, uint32_t ahora)
 {
     WiFi.disconnect();
-    radio_fijar_canal(canal);
     Serial.printf("Wi-Fi: %s\n", motivo);
-    ir_a(RED_ESPERANDO, ahora);
+    esperar(ms, ahora);
 }
 
 void wifi_manager_init(const ajustes_t *a)
@@ -47,7 +73,8 @@ void wifi_manager_init(const ajustes_t *a)
     ssid = a->ssid;
     clave = a->clave;
     WiFi.setAutoReconnect(false);
-    conectar(millis());
+    Serial.println("Wi-Fi: buscando la red");
+    buscar(millis());
 }
 
 void wifi_manager_update(bool pausa, uint32_t ahora)
@@ -58,22 +85,28 @@ void wifi_manager_update(bool pausa, uint32_t ahora)
     case RED_SIN_CONFIGURAR:
         break;
 
+    case RED_ESPERANDO:
+        if (!pausa && ahora - t_estado > espera) buscar(ahora);
+        break;
+
+    case RED_BUSCANDO: {
+        int redes = WiFi.scanComplete();
+        if (redes != WIFI_SCAN_RUNNING) terminar_busqueda(redes, ahora);
+        break;
+    }
+
     case RED_CONECTANDO:
         if (hay_red) {
             canal = WiFi.channel();
             Serial.printf("Wi-Fi conectado, canal %u\n", canal);
             ir_a(RED_CONECTADA, ahora);
         } else if (ahora - t_estado > WIFI_INTENTO_MS) {
-            esperar("no se ha podido conectar", ahora);
+            desconectar("no se ha podido conectar. ¿Es correcta la clave?", WIFI_REINTENTO_MS, ahora);
         }
         break;
 
     case RED_CONECTADA:
-        if (!hay_red) esperar("conexión perdida", ahora);
-        break;
-
-    case RED_ESPERANDO:
-        if (!pausa && ahora - t_estado > WIFI_REINTENTO_MS) conectar(ahora);
+        if (!hay_red) desconectar("conexión perdida, buscando la red", WIFI_PAUSA_MS, ahora);
         break;
     }
 }

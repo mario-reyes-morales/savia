@@ -52,7 +52,9 @@ Cada módulo es un par `.h` y `.cpp` con funciones que empiezan por su nombre: `
 
 Es opcional. Sin Wi-Fi, las alertas dentro de casa funcionan igual.
 
-La ESP32 usa la misma radio para el Wi-Fi y para ESP-NOW, así que ambos comparten canal. Al conectarse adopta el del router y los nodos la encuentran solos. Mientras busca una red caída deja de oír a los nodos, y por eso cada intento dura 15 s como máximo y se repite cada 2 minutos. Un aviso que llegue en ese momento se retrasa, pero no se pierde: el nodo lo repite.
+La ESP32 usa la misma radio para el Wi-Fi y para ESP-NOW, así que ambos comparten canal. Al conectarse adopta el del router y los nodos la encuentran solos. Si se cae el router, sigue en ese canal y busca la red a ratos: mira un solo canal durante unos 120 ms, vuelve con los nodos y 2 s después mira el siguiente. En ese hueco no oye a los nodos, pero ellos repiten cada 80 ms y no se rinden hasta los 320 ms. En la simulación, el peor retraso queda por debajo de 0,3 s. Falta medirlo en las placas.
+
+Hay dos casos en los que un aviso puede tardar más, unos segundos, porque los nodos tienen que buscar el canal: al encender la lámpara y cuando el router vuelve en un canal distinto. Si la red aparece pero la clave no vale, los intentos se espacian a 2 minutos.
 
 Los mensajes de Telegram salen desde una tarea aparte. Primero va la alerta más importante. Si no hay conexión se reintenta durante 10 minutos, o 1 minuto si es el timbre.
 

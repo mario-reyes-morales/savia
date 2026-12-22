@@ -94,8 +94,10 @@
 #define AP_CLAVE                "avisador"          // solo para el portal de configuración
 #define PORTAL_PULSACION_MS     3000
 #define PORTAL_DURACION_MS      (10UL * 60 * 1000)  // después se cierra solo
+#define WIFI_BUSCAR_MS          120                 // en un canal. Menos que ESPERA_ACK_MS * INTENTOS_POR_CANAL
+#define WIFI_PAUSA_MS           2000                // entre un canal y el siguiente
 #define WIFI_INTENTO_MS         15000
-#define WIFI_REINTENTO_MS       (2UL * 60 * 1000)
+#define WIFI_REINTENTO_MS       (2UL * 60 * 1000)   // si la red está, pero no deja entrar
 #define TELEGRAM_REINTENTO_MS   5000
 #define TELEGRAM_CADUCA_MS      (10UL * 60 * 1000)
 #define TELEGRAM_CADUCA_LLAMADA_MS 60000

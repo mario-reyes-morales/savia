@@ -105,7 +105,7 @@ Si el ACK no llega en 80 ms, el pasillo repite desde el paso 4 con **el mismo** 
 
 **`portal.cpp`.** Crea la red `SAVIA` con una página para configurarla. Se cierra a los 10 minutos si no hay ninguna alerta, reiniciando la placa. Solo acepta en el token y el chat los caracteres que pueden llevar, porque acaban dentro de una dirección web.
 
-**`wifi_manager.cpp`.** Una máquina de estados: sin configurar, conectando, conectada y esperando. Cada intento dura 15 s como máximo, porque mientras busca la red la ESP32 cambia de canal y no oye a los nodos.
+**`wifi_manager.cpp`.** Una máquina de estados: sin configurar, esperando, buscando, conectando y conectada. Mientras busca la red, la ESP32 cambia de canal y no oye a los nodos. Por eso mira un solo canal cada vez, unos 120 ms, y vuelve con ellos. Solo intenta conectarse cuando ha visto la red.
 
 **`telegram.cpp`.** Envía los avisos en una tarea aparte: una conexión segura puede tardar segundos y no debe parar la lámpara. `portENTER_CRITICAL` protege los datos que comparten las dos tareas. Comprueba el certificado del servidor.
 
@@ -141,7 +141,7 @@ El siguiente mensaje de la cocina, como mucho unos 10 s después, trae el fuego 
 
 <details><summary>¿Qué pasa cuando se cae el router?</summary>
 
-Las alertas locales siguen. Cada 2 minutos la lámpara intenta reconectarse durante 15 s como máximo. Un aviso que llegue en ese rato se retrasa hasta que termine, porque el nodo sigue insistiendo.
+Las alertas locales siguen. La lámpara se queda en el canal de siempre y cada 2 s se asoma a otro, unos 120 ms, para ver si la red ha vuelto. Un aviso que llegue justo entonces se retrasa unas décimas, porque el nodo lo repite cada 80 ms.
 </details>
 
 <details><summary>¿Por qué se restan los tiempos en vez de comparar con una hora de fin?</summary>
