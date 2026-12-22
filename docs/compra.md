@@ -6,20 +6,22 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 
 | Pieza | Cantidad | Precio | Dónde |
 |---|---|---|---|
-| Pulsador de panel con rosca de 12 mm, de los que vuelven solos: uno para la lámpara y, si no sirve el botón inalámbrico, otro para la puerta | 1 o 2 | 1-2 € | Laboratorio o compra |
+| Pulsador de panel con rosca de 12 mm, de los que vuelven solos y con un fondo máximo de 22 mm: uno para la lámpara y, si no sirve el botón inalámbrico, otro para la puerta | 1 o 2 | 1-2 € | Laboratorio o compra |
 | Receptor **RXB6** de 433 MHz, para el botón inalámbrico de la puerta | 1 | 2-5 € | Compra |
 | Hilo rígido de 17,3 cm, para la antena del RXB6 | 1 | 0 € | Un trozo de cable de red sirve |
 | LED y resistencia de 330 Ω, para la puerta | 1 | < 1 € | Laboratorio |
 | Módulo de llama con salida digital DO | 1 | 3 €* | Laboratorio o compra |
 | Sensor de agua analógico | 1 | 4 €* | Laboratorio o compra |
 | Lámpara impresa en 3D, con el difusor | 1 | por ver | Laboratorio o servicio de impresión |
-| Tornillos M3 x 8 y 4 patas adhesivas, para la lámpara | 1 | 1-3 € | Ferretería |
+| 10 tornillos M3x8 allen (DIN 912): 6 para la lámpara y 4 para el sensor de gas | 1 | 1-2 € | Ferretería |
+| 8 tornillos M3x12 avellanados (DIN 965), para las cajas de los nodos | 1 | 1-2 € | Ferretería |
+| 4 patas adhesivas, para la lámpara | 1 | 1-2 € | Ferretería |
 | Módulo de vibración con transistor incluido | 1 | 2-4 € | Compra |
 | Módulo de zumbador **pasivo** con transistor, activado a nivel alto | 1 | 1-3 € | Laboratorio o compra |
 | Cables Dupont hembra-hembra, 40 | 1 | 3-4 € | Compra |
 | Cargadores USB de 5 V y 1 A o más | 3 | 0 € | Sirven los de móvil |
 
-Total aproximado comprándolo todo: 18-31 €, sin contar la impresión.
+Total aproximado comprándolo todo: 20-34 €, sin contar la impresión.
 
 Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), una pantalla pequeña (falta el modelo) y un relé de 5 V, que [no hace falta](montaje.md#relé).
 

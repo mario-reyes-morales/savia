@@ -97,7 +97,7 @@ Es opcional. Los pasos están en el [README](../README.md#avisos-al-móvil).
 2. Pon cada nodo en su sitio y lanza la prueba de enlace con `p` desde el pasillo, conectado a un portátil.
 3. Desenchufa un nodo. A los 35 s el avisador debe indicar «nodo perdido».
 4. Desenchufa y vuelve a enchufar la lámpara: a los pocos segundos los nodos se conectan solos.
-5. Mete el avisador en la lámpara cuando todo funcione fuera. Deja acceso al USB y al botón.
+5. Mete el avisador en la lámpara cuando todo funcione fuera. Deja acceso al USB y al botón. Coloca la placa antes que el botón y el zumbador. Si montas el sensor de gas, va atornillado: no uses silicona cerca, porque sus vapores pueden dañarlo.
 
 ## Pantalla
 
