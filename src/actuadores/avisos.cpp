@@ -10,13 +10,14 @@ typedef struct {
     bool     vibrar;
 } patron_t;
 
-// Como mucho 2 destellos por segundo: las WCAG piden no pasar de 3
+// Cada alerta tiene su propio ritmo, para distinguirlas también por la vibración o si se
+// confunden los colores. Como mucho 2 destellos por segundo: las WCAG piden no pasar de 3
 static const patron_t PATRONES[NUM_ALERTAS] = {
-    /* NODO_PERDIDO */ { 160,   0, 160, 200, 2800, false },
-    /* TIMBRE       */ { 255, 255, 255, 700,  300, true },
-    /* AGUA         */ {   0,   0, 255, 500,  500, true },
-    /* GAS          */ { 255, 120,   0, 250,  250, true },
-    /* FUEGO        */ { 255,   0,   0, 250,  250, true },
+    /* NODO_PERDIDO */ { 160,   0, 160,  200, 2800, false },
+    /* TIMBRE       */ { 255, 255, 255, 1000, 1000, true },
+    /* AGUA         */ {   0,   0, 255,  500,  500, true },
+    /* GAS          */ { 255, 120,   0, 1200,  300, true },
+    /* FUEGO        */ { 255,   0,   0,  250,  250, true },
 };
 
 static Adafruit_NeoPixel anillo(ANILLO_NUM_LEDS, PIN_ANILLO, NEO_GRB + NEO_KHZ800);

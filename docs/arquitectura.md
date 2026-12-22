@@ -55,7 +55,17 @@ Los mensajes de Telegram salen desde una tarea aparte. Primero va la alerta más
 
 Prioridad, de mayor a menor: fuego, gas, agua, timbre, nodo perdido. Si coinciden varias, se muestra la más prioritaria.
 
-- **Timbre:** parpadea en blanco 15 s o hasta confirmarlo.
+| Alerta | Color | Encendido / apagado | Vibra |
+|---|---|---|---|
+| Fuego | Rojo | 250 / 250 ms | Sí |
+| Gas | Naranja | 1200 / 300 ms | Sí |
+| Agua | Azul | 500 / 500 ms | Sí |
+| Timbre | Blanco | 1000 / 1000 ms | Sí |
+| Nodo perdido | Morado | 200 / 2800 ms | No |
+
+La vibración sigue el mismo ritmo que la luz. Así las alertas se distinguen sin depender del color, por ejemplo si hay daltonismo.
+
+- **Timbre:** avisa 15 s o hasta confirmarlo.
 - **Fuego, gas y agua:** parpadean hasta confirmarlas, aunque la causa desaparezca, para que no pasen inadvertidas. Si se confirman y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
 - **Nodo perdido:** si un nodo no da señales en 35 s, destello morado corto sin vibración. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
 
