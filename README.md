@@ -59,4 +59,4 @@ En Windows hace falta tener `gcc` instalado.
 - `include/config.h`: pines, sensores conectados y umbrales
 - `lib/nucleo/`: lógica sin dependencias de la placa
 - `lib/radio/`: ESP-NOW para ESP32 y ESP8266
-- `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md) y [compra](docs/compra.md)
+- `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)
