@@ -89,9 +89,10 @@
 
 // ---------- Wi-Fi y Telegram ----------
 // Los datos de la red y del bot no van aquí: se guardan en la placa desde el portal
-#define AP_SSID                 "SAVIA"       
+#define AP_SSID                 "SAVIA"
 #define AP_CLAVE                "avisador"          // solo para el portal de configuración
 #define PORTAL_PULSACION_MS     3000
+#define PORTAL_DURACION_MS      (10UL * 60 * 1000)  // después se cierra solo
 #define WIFI_INTENTO_MS         15000
 #define WIFI_REINTENTO_MS       (2UL * 60 * 1000)
 #define TELEGRAM_REINTENTO_MS   5000

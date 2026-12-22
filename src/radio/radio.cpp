@@ -91,6 +91,7 @@ bool radio_init(uint8_t canal)
     WiFi.mode(WIFI_STA);
 #if defined(ESP32)
     WiFi.setSleep(false);    // con ahorro de energía se pierden mensajes
+    esp_wifi_set_country_code("ES", true);    // en España se usan los canales 1 a 13
 #else
     WiFi.disconnect();       // para que no intente unirse a una red guardada
     WiFi.setSleepMode(WIFI_NONE_SLEEP);

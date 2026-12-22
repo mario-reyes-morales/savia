@@ -11,3 +11,7 @@ typedef struct {
 
 ajustes_t ajustes_leer(void);
 bool ajustes_guardar(const ajustes_t *a);
+
+// Nodos que se vigilan, como máscara
+uint8_t ajustes_leer_nodos(void);
+void ajustes_guardar_nodos(uint8_t mascara);

@@ -67,6 +67,7 @@ Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida
 | Cocina | `l` | Escribe las lecturas de los sensores, para calibrar (agua en tantos por mil; `no` si está desactivado en `config.h`) |
 | Avisador | `r` | Lo mismo que el botón «Apagar alarma» |
 | Avisador | `w` | Abre el portal de configuración |
+| Avisador | `o` | Olvida los nodos conocidos. Hace falta si se retira uno para siempre; si no, avisará de que falta |
 
 ## Avisos al móvil
 
@@ -74,7 +75,9 @@ Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida
 2. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` en el navegador y copia el número `id` que aparece dentro de `chat`.
 3. Enciende el avisador con el botón «Apagar alarma» pulsado durante 3 segundos, o escribe `w`.
 4. Conecta el móvil a la red `SAVIA`, con clave `avisador`, y abre `http://192.168.4.1`.
-5. Rellena los datos y guarda. Se quedan en la placa, nunca en el código.
+5. Rellena los datos y guarda. Se quedan en la placa, nunca en el código. Para cambiar solo uno, deja los demás en blanco.
+
+Si no guardas nada, el portal se cierra solo a los 10 minutos.
 
 ## Pruebas automáticas
 
@@ -91,4 +94,4 @@ En Windows hace falta tener `gcc` instalado.
 - `src/radio/`, `sensores/`, `control/`, `actuadores/`, `red/`: módulos
 - `test/`: pruebas de la lógica
 - `herramientas/`: resumen de las pruebas de enlace
-- `docs/`: [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [montaje](docs/montaje.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)
+- `docs/`: [el código, archivo por archivo](docs/codigo.md), [arquitectura](docs/arquitectura.md), [protocolo](docs/protocolo.md), [conexiones](docs/conexiones.md), [montaje](docs/montaje.md), [compra](docs/compra.md) y [requisitos del PFG](docs/requisitos-memoria.md)

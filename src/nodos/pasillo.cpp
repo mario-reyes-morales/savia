@@ -57,6 +57,7 @@ void loop()
     prueba_update(ahora);
     if (pulsador_pulsado(ahora) || timbre433_pulsado(ahora)) llamar(ahora);
     nodo_sensor_update(ahora);
-    luz_llamada_update(ahora);
+    // Con la hora actual: el resultado puede ser posterior a "ahora"
+    luz_llamada_update(millis());
     delay(1);
 }

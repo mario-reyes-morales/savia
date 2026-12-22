@@ -14,4 +14,7 @@ aviso_t alertas_aviso(void);
 // Máscara de las alertas que han saltado desde la última llamada
 uint8_t alertas_nuevas(void);
 bool alertas_nodo_perdido(nodo_t nodo);
+// Máscara de los nodos vigilados, para guardarla y seguir vigilándolos tras un reinicio
+uint8_t alertas_nodos(void);
+void alertas_vigilar(uint8_t mascara, uint32_t ahora);
 const char *alertas_nombre(alerta_t alerta);

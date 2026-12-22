@@ -3,7 +3,7 @@
 #include "config.h"
 
 typedef struct {
-    bool     visto;       // solo se vigilan los nodos que han hablado alguna vez
+    bool     vigilado;    // ha hablado alguna vez, ahora o antes de un reinicio
     bool     perdido;
     uint32_t t_ultimo;
     uint32_t arranque;
@@ -14,7 +14,7 @@ typedef struct {
 typedef struct {
     bool     activa;      // la causa sigue presente
     bool     pendiente;   // nadie la ha apagado
-    uint32_t desde;       // cuándo saltó o cuándo se confirmó
+    uint32_t desde;       // cuándo saltó o cuándo se apagó
 } estado_alerta_t;
 
 static estado_nodo_t nodos[NUM_NODOS];
@@ -35,7 +35,7 @@ static void saltar(alerta_t a, uint32_t ahora)
     nuevas |= MASCARA(a);
 }
 
-// Que el fuego se apague solo no borra el aviso: hay que confirmarlo
+// Que el fuego se apague solo no borra el aviso: hay que apagarlo a mano
 static void poner(alerta_t a, bool activa, uint32_t ahora)
 {
     if (activa && !alertas[a].activa) saltar(a, ahora);
@@ -65,11 +65,11 @@ bool alertas_recibir(const mensaje_t *m, uint32_t ahora, mensaje_t *ack)
     // También se responde a los repetidos: si llegan es que se perdió el ACK anterior
     *ack = { MSG_ACK, m->nodo, ALERTA_TIMBRE, false, 0, m->arranque, m->secuencia };
 
-    bool mismo_arranque = n->visto && m->arranque == n->arranque;
+    bool mismo_arranque = n->vigilado && m->arranque == n->arranque;
     bool atrasado = mismo_arranque && m->secuencia < n->secuencia;
     bool repetido = mismo_arranque && m->secuencia == n->secuencia;
 
-    n->visto = true;
+    n->vigilado = true;
     n->perdido = false;
     n->t_ultimo = ahora;
     if (!atrasado) {
@@ -92,7 +92,11 @@ bool alertas_recibir(const mensaje_t *m, uint32_t ahora, mensaje_t *ack)
 void alertas_update(uint32_t ahora)
 {
     for (int i = 0; i < NUM_NODOS; i++) {
-        if (nodos[i].visto && ahora - nodos[i].t_ultimo > NODO_PERDIDO_MS) nodos[i].perdido = true;
+        estado_nodo_t *n = &nodos[i];
+        if (!n->vigilado || n->perdido || ahora - n->t_ultimo <= NODO_PERDIDO_MS) continue;
+        n->perdido = true;
+        saltar(ALERTA_NODO_PERDIDO, ahora);    // aunque ya hubiera otro perdido
+        alertas[ALERTA_NODO_PERDIDO].activa = true;
     }
     actualizar_alertas(ahora);
 
@@ -137,6 +141,24 @@ uint8_t alertas_nuevas(void)
 bool alertas_nodo_perdido(nodo_t nodo)
 {
     return nodos[nodo].perdido;
+}
+
+uint8_t alertas_nodos(void)
+{
+    uint8_t mascara = 0;
+    for (int i = 0; i < NUM_NODOS; i++) {
+        if (nodos[i].vigilado) mascara |= MASCARA(i);
+    }
+    return mascara;
+}
+
+void alertas_vigilar(uint8_t mascara, uint32_t ahora)
+{
+    for (int i = 0; i < NUM_NODOS; i++) {
+        nodos[i].vigilado = (mascara & MASCARA(i)) != 0;
+        nodos[i].perdido = false;
+        nodos[i].t_ultimo = ahora;
+    }
 }
 
 const char *alertas_nombre(alerta_t alerta)

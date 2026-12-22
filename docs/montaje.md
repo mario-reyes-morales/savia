@@ -6,10 +6,12 @@ Ve paso a paso y no pases al siguiente hasta que el anterior funcione: así, si 
 
 ## 1. Preparar el ordenador
 
-1. Instala VS Code con la extensión PlatformIO y abre la carpeta del proyecto.
-2. Conecta una placa y escribe `pio device list`. La D1 Mini aparece como CH340 y la ESP32 como CP2102. Apunta el puerto de cada una.
-3. Si no aparece, prueba otro cable: muchos cables USB solo cargan. Si sigue igual, falta el controlador CH340 o CP210x.
-4. Pega una etiqueta en cada placa: PASILLO, COCINA, AVISADOR.
+1. Descarga el proyecto: en GitHub, botón «Code» y «Download ZIP», y descomprímelo. Si tienes Git, `git clone https://github.com/mario-reyes-morales/savia`.
+2. Instala VS Code con la extensión PlatformIO y abre la carpeta. La primera vez tarda varios minutos, porque descarga las herramientas.
+3. Los comandos `pio` se escriben en el terminal de PlatformIO: icono del terminal en la barra inferior, «PlatformIO: New Terminal». En un terminal normal de Windows no se reconocen.
+4. Conecta una placa y escribe `pio device list`. La D1 Mini aparece como CH340 y la ESP32 como CP2102. Apunta el puerto de cada una.
+5. Si no aparece, prueba otro cable: muchos cables USB solo cargan. Si sigue igual, falta el controlador CH340 o CP210x.
+6. Pega una etiqueta en cada placa: PASILLO, COCINA, AVISADOR.
 
 ## 2. Probar la radio, sin montar nada
 
@@ -92,7 +94,8 @@ Es opcional. Los pasos están en el [README](../README.md#avisos-al-móvil).
 1. Alimenta cada placa con su cargador USB.
 2. Pon cada nodo en su sitio y lanza la prueba de enlace con `p` desde el pasillo, conectado a un portátil.
 3. Desenchufa un nodo. A los 35 s el avisador debe indicar «nodo perdido».
-4. Mete el avisador en la lámpara cuando todo funcione fuera. Deja acceso al USB y al botón.
+4. Desenchufa y vuelve a enchufar la lámpara: a los pocos segundos los nodos se conectan solos.
+5. Mete el avisador en la lámpara cuando todo funcione fuera. Deja acceso al USB y al botón.
 
 ## Pantalla
 

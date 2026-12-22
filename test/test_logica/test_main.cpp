@@ -352,6 +352,37 @@ static void test_nodo_reiniciado_no_se_toma_por_repetido()
     COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_TIMBRE);
 }
 
+static void test_segundo_nodo_perdido_vuelve_a_avisar()
+{
+    empezar(NODO_PASILLO);
+    mensaje_t ack;
+    mensaje_t pasillo = { MSG_LATIDO, NODO_PASILLO, ALERTA_TIMBRE, false, 0, 1, 1 };
+    mensaje_t cocina = { MSG_LATIDO, NODO_COCINA, ALERTA_TIMBRE, false, 0, 2, 1 };
+    alertas_recibir(&pasillo, 0, &ack);
+    alertas_recibir(&cocina, 20000, &ack);
+    alertas_update(NODO_PERDIDO_MS + 1);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_NODO_PERDIDO);
+    alertas_apagar(NODO_PERDIDO_MS + 1);
+    COMPROBAR_AVISO(AVISO_FIJO, ALERTA_NODO_PERDIDO);
+    alertas_update(20000 + NODO_PERDIDO_MS + 1);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_NODO_PERDIDO);
+}
+
+static void test_vigila_los_nodos_de_antes_del_reinicio()
+{
+    alertas_init();
+    alertas_vigilar(MASCARA(NODO_COCINA), 0);
+    TEST_ASSERT_EQUAL(MASCARA(NODO_COCINA), alertas_nodos());
+    alertas_update(NODO_PERDIDO_MS);
+    COMPROBAR_REPOSO();
+    alertas_update(NODO_PERDIDO_MS + 1);
+    COMPROBAR_AVISO(AVISO_PARPADEO, ALERTA_NODO_PERDIDO);
+    TEST_ASSERT_TRUE(alertas_nodo_perdido(NODO_COCINA));
+    alertas_vigilar(0, NODO_PERDIDO_MS + 2);
+    alertas_update(NODO_PERDIDO_MS + 2);
+    COMPROBAR_REPOSO();
+}
+
 static void test_desbordamiento_de_millis()
 {
     empezar(NODO_PASILLO, 0xFFFFFFFF - 5000);
@@ -486,6 +517,8 @@ int main()
     RUN_TEST(test_avisador_reiniciado_recupera_el_fuego);
     RUN_TEST(test_nodo_perdido_y_recuperado);
     RUN_TEST(test_nodo_reiniciado_no_se_toma_por_repetido);
+    RUN_TEST(test_segundo_nodo_perdido_vuelve_a_avisar);
+    RUN_TEST(test_vigila_los_nodos_de_antes_del_reinicio);
     RUN_TEST(test_desbordamiento_de_millis);
     RUN_TEST(test_cada_alerta_suena_distinta);
     RUN_TEST(test_melodia_se_repite);

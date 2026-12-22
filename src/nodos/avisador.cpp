@@ -28,6 +28,7 @@ static void leer_consola(uint32_t ahora)
         char c = Serial.read();
         if (c == 'r') alertas_apagar(ahora);
         if (c == 'w') portal_abrir();
+        if (c == 'o') alertas_vigilar(0, ahora);
     }
 }
 
@@ -45,6 +46,15 @@ static void escribir_aviso(const aviso_t *aviso)
     if (alertas_nodo_perdido(NODO_COCINA)) Serial.println("  sin noticias de la cocina");
 }
 
+// Si un nodo se rompe durante un apagón, hay que notarlo al volver la luz
+static void recordar_nodos(void)
+{
+    static uint8_t guardados = ajustes_leer_nodos();
+    if (alertas_nodos() == guardados) return;
+    guardados = alertas_nodos();
+    ajustes_guardar_nodos(guardados);
+}
+
 // Mantener pulsado "Apagar alarma" al encender abre el portal de configuración
 static bool piden_portal(void)
 {
@@ -59,7 +69,7 @@ static bool piden_portal(void)
 void setup()
 {
     Serial.begin(115200);
-    Serial.println("\nSAVIA, avisador. r: apagar alarma, w: abrir el portal Wi-Fi");
+    Serial.println("\nSAVIA, avisador. r: apagar alarma, w: abrir el portal Wi-Fi, o: olvidar los nodos");
     alertas_init();
     avisos_init();
     pantalla_init();
@@ -70,7 +80,10 @@ void setup()
         ESP.restart();
     }
 
-    if (piden_portal()) {
+    alertas_vigilar(ajustes_leer_nodos(), millis());
+    bool portal = piden_portal();
+    enableLoopWDT();    // si loop() se atasca 5 s, la placa se reinicia
+    if (portal) {
         portal_abrir();
         return;
     }
@@ -93,7 +106,9 @@ void loop()
     escribir_aviso(&aviso);
 
     telegram_avisar(alertas_nuevas());
+    recordar_nodos();
     portal_update();
+    if (portal_caducado(ahora) && aviso.modo == AVISO_REPOSO) ESP.restart();
     // Con el portal abierto no se busca la red: cambiaría de canal y cortaría el móvil
     wifi_manager_update(portal_abierto(), ahora);
     delay(1);

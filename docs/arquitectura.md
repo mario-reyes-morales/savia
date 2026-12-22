@@ -77,7 +77,7 @@ La vibración sigue el ritmo de la luz, salvo en «nodo perdido», que solo vibr
 - **Botón «Apagar alarma»:** apaga solo la alerta que se está mostrando. Si hay otra pendiente, aparece a continuación.
 - **Timbre:** avisa 15 s o hasta apagarlo. Cada nueva llamada vuelve a empezar el ding-dong y los 15 s. Mantener el botón apretado cuenta como una sola llamada. El LED de la puerta parpadea mientras se envía y queda fijo 3 s cuando la lámpara lo recibe: indica que el aviso ha llegado, no que alguien vaya a abrir.
 - **Fuego, gas y agua:** parpadean hasta apagar la alarma, aunque la causa desaparezca, para que no pasen inadvertidas. Si se apaga y la causa sigue, la luz queda fija y vuelve a parpadear a los 5 minutos.
-- **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves con vibración cada 20 s. Se borra solo cuando el nodo vuelve. Solo se vigilan los nodos que han hablado alguna vez desde que se encendió el avisador.
+- **Nodo perdido:** si un nodo no da señales en 35 s, destello ámbar corto y dos notas graves con vibración cada 20 s. Se borra solo cuando el nodo vuelve. El avisador recuerda los nodos que ha oído alguna vez, también después de un apagón. Si se pierde un segundo nodo, vuelve a avisar.
 
 Los parpadeos no pasan de 2 por segundo, por debajo del límite de 3 destellos por segundo de las WCAG.
 
@@ -118,7 +118,8 @@ La detección se haría sin tocar los cables de esos aparatos: por ejemplo, con 
 
 - Los mensajes van sin cifrar ni autenticar: alguien cercano con otra placa podría falsificar una alerta. Es una ampliación posible.
 - Un sensor de llama con el cable suelto se lee como «sin fuego». El sistema detecta la caída de un nodo, no la de un sensor.
+- Con un apagón no hay avisos: ningún nodo lleva batería.
 - Si el avisador se apaga, no hay aviso. Los nodos de sensores solo lo indican apagando su LED.
 - El sensor de llama ve luz infrarroja, así que el sol o una lámpara pueden engañarlo.
 - El token de Telegram y la clave del Wi-Fi se guardan sin cifrar en la memoria de la ESP32. Quien tenga la placa en la mano puede leerlos.
-- La clave del portal es pública, porque está en el código. El portal solo se abre pulsando el botón o desde el monitor serie.
+- La clave del portal es pública, porque está en el código. El portal solo se abre pulsando el botón al encender o desde el monitor serie, y se cierra solo a los 10 minutos.

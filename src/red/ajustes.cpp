@@ -27,3 +27,20 @@ bool ajustes_guardar(const ajustes_t *a)
     p.end();
     return ok;
 }
+
+uint8_t ajustes_leer_nodos(void)
+{
+    Preferences p;
+    if (!p.begin(ESPACIO, true)) return 0;
+    uint8_t mascara = p.getUChar("nodos", 0);
+    p.end();
+    return mascara;
+}
+
+void ajustes_guardar_nodos(uint8_t mascara)
+{
+    Preferences p;
+    if (!p.begin(ESPACIO, false)) return;
+    p.putUChar("nodos", mascara);
+    p.end();
+}

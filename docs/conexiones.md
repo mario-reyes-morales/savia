@@ -59,6 +59,20 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 - El código supone 12 LED. Cámbialo en `ANILLO_NUM_LEDS`, en `src/config.h`. Al encender, el anillo hace una prueba en rojo, verde y azul.
 - Puede que la ESP32 no tenga LED de usuario. Hasta montar el anillo, el aviso se ve en el monitor serie.
 
+### Consumo
+
+Estimado a partir de valores típicos, sin medir. Hay que comprobarlo con un medidor USB.
+
+| Pieza | Máximo aproximado |
+|---|---|
+| ESP32 transmitiendo | 250 mA |
+| Anillo de 12 LED en blanco, con el brillo a 60 de 255 | 170 mA |
+| Vibración | 100 mA |
+| Zumbador y pantalla | 60 mA |
+| **Total** | **unos 580 mA** |
+
+Basta un cargador de 1 A. Un puerto USB 2.0 de ordenador da 500 mA: para las pruebas puede ir justo si todo funciona a la vez. Si la placa se reinicia al saltar una alerta, sospecha primero de la alimentación. No subas `ANILLO_BRILLO` a 255 con el cargador de 1 A.
+
 ### Pines reservados en el avisador
 
 No los uses para otra cosa. La pantalla está programada solo para el caso I2C, y desactivada: ver [montaje](montaje.md#pantalla).
