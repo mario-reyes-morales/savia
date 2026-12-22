@@ -10,11 +10,12 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 | Módulo de llama con salida digital DO | 1 | 3 €* | Laboratorio o compra |
 | Sensor de agua analógico | 1 | 4 €* | Laboratorio o compra |
 | Módulo de vibración con transistor incluido | 1 | 2-4 € | Compra |
-| Anillo WS2812B de 12 LED | 1 | 8 €* | Compra, salvo que ya lo tengas |
 | Cables Dupont hembra-hembra, 40 | 1 | 3-4 € | Compra |
 | Cargadores USB de 5 V y 1 A o más | 3 | 0 € | Sirven los de móvil |
 
-Total aproximado comprándolo todo: 20-25 €.
+Total aproximado comprándolo todo: 12-17 €.
+
+Ya disponible: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo).
 
 ## Después
 

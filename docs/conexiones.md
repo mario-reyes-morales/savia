@@ -34,6 +34,7 @@ Los sensores están desactivados en `include/config.h` (`HAY_LLAMA`, `HAY_AGUA`,
 - La placa de expansión tiene un puente amarillo que parece elegir 3,3 V o 5 V para las filas V. **Compruébalo con el polímetro** antes de conectar nada a V. Los pines de señal no admiten 5 V.
 - Un motor suelto no se conecta a un pin: necesita transistor y diodo. Con un módulo que ya los traiga no hace falta nada más.
 - El anillo a 5 V espera una señal algo mayor que los 3,3 V de la ESP32. Suele funcionar con un cable corto. Si parpadea raro, hace falta un adaptador de nivel 74AHCT125.
+- El anillo es un CJMCU-2812 con 6 cables, seguramente tres de entrada y tres de salida para encadenar otro. Solo se usa la entrada. **Guíate por las letras de la placa, no por el color**: DI o IN es la entrada, DO u OUT la salida. Los cables de salida se dejan sin conectar y aislados.
 - El código supone 12 LED. Cámbialo en `NUM_LEDS_ANILLO`, en `platformio.ini`.
 - Puede que la ESP32 no tenga LED de usuario. Hasta montar el anillo, el aviso se ve en el monitor serie.
 
