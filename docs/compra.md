@@ -37,6 +37,7 @@ Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo),
 
 - El módulo de llama debe tener pin **DO** y funcionar a **3,3 V**.
 - El receptor de 433 MHz debe ser superheterodino, como el RXB6. Evita el verde barato (XY-MK-5V o MX-RM-5V): necesita 5 V y recibe peor. No hace falta el emisor.
+- Si el botón inalámbrico que ya hay no se reconoce, compra uno de 433 MHz con chip EV1527. No lo compres antes de probar.
 - El zumbador debe ser **pasivo**, para poder tocar melodías. Evita los de «low level trigger». Un zumbador pequeño puede quedarse corto en otra habitación: hay que probar el volumen en casa.
 - El sensor de agua tipo peine se corroe si está siempre alimentado. Para el prototipo sirve.
 - El módulo de gas necesita 5 V, de 10 a 15 minutos de calentamiento en cada encendido y al menos 48 horas de rodaje la primera vez.

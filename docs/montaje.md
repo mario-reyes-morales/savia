@@ -62,8 +62,8 @@ Es el timbre de la casa. Empieza por el botón inalámbrico y, si no se puede le
 |---|---|
 | `no se ha repetido ningun codigo` | Repite más cerca y mantén pulsado el botón. Si sigue igual, escribe `d` y llama varias veces: la línea `RF,...` que sale sirve para ajustar el programa |
 | Con `d` sale `RF,0` o muy pocos pulsos | Revisa DATA, la alimentación y la antena |
-| Con `d` salen muchos pulsos, pero no cambian al llamar | Puede que el botón no use OOK: el RXB6 no sirve y toca el pulsador con cable |
-| Aprende, pero luego no avisa nunca | Escribe `c` y vuelve a llamar. Si pone `distinto del anterior`, el código cambia en cada pulsación y no sirve |
+| Con `d` salen muchos pulsos, pero no cambian al llamar | Puede que el botón no use OOK. Prueba con un botón EV1527 de 433 MHz, que sirve con el mismo receptor; el pulsador con cable queda como último recurso |
+| Aprende, pero luego no avisa nunca | Escribe `c` y vuelve a llamar. Si pone `distinto del anterior`, el código cambia en cada pulsación y no sirve: usa también un botón EV1527 |
 | Aprende, pero a veces no avisa | Acerca el nodo a la puerta y revisa la antena |
 | Avisa sin que llame nadie | Vuelve a aprenderlo: pudo guardar otro mando cercano. Si sigue, sube `RF_REPETICIONES` a 3 |
 
