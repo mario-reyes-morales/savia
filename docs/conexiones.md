@@ -40,6 +40,8 @@ La D1 Mini solo tiene una entrada analógica. Se reserva para el agua, y llama y
 
 El módulo de gas trabaja a 5 V y su salida también puede dar 5 V, demasiado para la D1 Mini. Divisor: DO → 22 kΩ → D6, y D6 → 39 kΩ → GND. Con 5 V en DO deja 3,2 V en D6. Si el cable de DO se suelta, el nodo avisa de gas: es a propósito, para que el fallo se note. Mide con el polímetro que D6 no pase de 3,3 V antes de conectarlo.
 
+La D1 Mini tiene un solo pin 3V3 y un solo G, y los comparten todos los sensores. Lleva un cable de 3V3 y otro de G a los raíles de una protoboard pequeña, y reparte desde ahí. En el pasillo pasa lo mismo con G si montas más de una pieza. En el montaje final, empalmes soldados y aislados.
+
 Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HAY_GAS`). Ponlos a `1` según los montes.
 
 ## Avisador (ESP32 en la placa de expansión)
@@ -51,6 +53,7 @@ Los sensores están desactivados en `src/config.h` (`HAY_LLAMA`, `HAY_AGUA`, `HA
 | Anillo LED, DI | P27 | 5V y GND |
 | Zumbador pasivo, entrada | P32 | según el módulo |
 
+- Alimenta la ESP32 por un solo conector: o el suyo, o el de la placa de expansión. Nunca los dos a la vez.
 - La placa de expansión tiene un puente amarillo que parece elegir 3,3 V o 5 V para las filas V. **Compruébalo con el polímetro** antes de conectar nada a V. Los pines de señal no admiten 5 V.
 - Un motor suelto no se conecta a un pin: necesita transistor y diodo. Con un módulo que ya los traiga no hace falta nada más.
 - El zumbador debe ser **pasivo** (el activo solo da un tono) y llevar transistor. Tiene que activarse con nivel **alto**: los que ponen «low level trigger» se quedarían encendidos en reposo. Con piezas sueltas: P32 → 1 kΩ → base de un transistor NPN, zumbador entre 5V y el colector, emisor a GND, y un diodo 1N4148 en paralelo con el zumbador, con la raya hacia 5V.

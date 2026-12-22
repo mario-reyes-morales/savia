@@ -35,24 +35,25 @@ La guía completa, paso a paso, está en [montaje](docs/montaje.md).
 
 Bastan la ESP32 y una D1 Mini conectadas por USB.
 
-1. Instala [VS Code](https://code.visualstudio.com/) con la extensión PlatformIO y abre esta carpeta.
-2. Mira qué puerto tiene cada placa con `pio device list`. La D1 Mini aparece como CH340 y la ESP32 como CP2102.
-3. Carga cada programa, cambiando el puerto por el tuyo:
+1. Usa cables USB de datos: USB-C para la D1 Mini y Micro-USB para la ESP32, enchufado en la propia ESP32 y no en la placa de expansión.
+2. Instala [VS Code](https://code.visualstudio.com/) con la extensión PlatformIO y abre esta carpeta.
+3. Mira qué puerto tiene cada placa con `pio device list`. La D1 Mini aparece como CH340 y la ESP32 como CP2102.
+4. Carga cada programa, cambiando el puerto por el tuyo:
 
    ```
    pio run -e avisador -t upload --upload-port COM3
    pio run -e pasillo -t upload --upload-port COM4
    ```
 
-4. Abre un monitor por placa, en dos terminales:
+5. Abre un monitor por placa, en dos terminales:
 
    ```
    pio device monitor -e avisador -p COM3
    pio device monitor -e pasillo -p COM4
    ```
 
-5. Escribe `t` en el del pasillo. El avisador debe mostrar `TIMBRE` y el pasillo una línea `RES,evento` con la latencia.
-6. Escribe `r` en el del avisador para apagar la alarma.
+6. Escribe `t` en el del pasillo. El avisador debe mostrar `TIMBRE` y el pasillo una línea `RES,evento` con la latencia.
+7. Escribe `r` en el del avisador para apagar la alarma.
 
 Si la ESP32 no entra en modo de carga, mantén pulsado BOOT al empezar la subida.
 

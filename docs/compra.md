@@ -19,9 +19,14 @@ Los precios son orientativos. Los marcados con * se consultaron en OpenELAB en d
 | Módulo de vibración con transistor incluido | 1 | 2-4 € | Compra |
 | Módulo de zumbador **pasivo** con transistor, activado a nivel alto | 1 | 1-3 € | Laboratorio o compra |
 | Cables Dupont hembra-hembra, 40 | 1 | 3-4 € | Compra |
+| Protoboard pequeña con raíles de alimentación, para repartir 3V3 y G en la cocina | 1 | 1-2 € | Laboratorio o compra |
+| Cables Dupont macho-hembra, 20 | 1 | 1-2 € | Compra |
+| Cable Micro-USB **de datos**, para la ESP32 | 1 | 0 € | Seguramente haya uno en casa |
+| Cable USB-C de datos, para las D1 Mini | 1 | 0 € | Seguramente haya uno en casa |
+| Soldador, estaño y polímetro | 1 | 0 € | Prestados, laboratorio |
 | Cargadores USB de 5 V y 1 A o más | 3 | 0 € | Sirven los de móvil |
 
-Total aproximado comprándolo todo: 20-34 €, sin contar la impresión.
+Total aproximado comprándolo todo: 22-38 €, sin contar la impresión.
 
 Ya disponibles: anillo LED CJMCU-2812, que parece de 12 LED (falta confirmarlo), una pantalla pequeña (falta el modelo) y un relé de 5 V, que [no hace falta](montaje.md#relé).
 
